@@ -52,6 +52,10 @@ export class AdminSidebar {
         await this.navigateToSubMenu('User Management', 'Add Single User');
     }
 
+    async navigateToAddMultipleUsers() {
+        await this.navigateToSubMenu('User Management', 'Add Multiple Users');
+    }
+
     async navigateToSecuritySettings() {
         await this.navigateToSubMenu('User Management', 'Security Settings');
     }

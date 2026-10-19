@@ -110,6 +110,76 @@
         "genders": ["Male", "Female", "Other"]
       }
     },
+    "addMultipleUserData": {
+      "_description": "Where: tests/admin/user-management/bulk-user-registration.spec.ts | Class: AddMultipleUsersPage | Tests: Bulk User Registration complete test suite",
+      "pageTitle": "Add Multiple Users",
+      "breadcrumb": "Utilities > User Management",
+      "subtitle": "Quickly onboard multiple users by uploading a CSV file. This feature streamlines the registration process, allowing you to onboard a large number of users at once.",
+      "instructionNotice": "Note: A maximum of 5000 users can be added at a time by uploading a .csv file. In case of non-english data, please upload a UTF-8 encoded .csv file only.",
+      "sampleCsv": {
+        "linkText": "Download Sample CSV",
+        "url": "/resources/csv/sampleBulkUsersCsv.csv",
+        "fileName": "sampleBulkUsersCsv.csv",
+        "expectedHeaders": [
+          "USER_NAME",
+          "EMAIL_ID",
+          "MOBILE_NUMBER",
+          "GENDER",
+          "ID_NUMBER",
+          "COLLEGE/ORGANIZATION",
+          "DEPARTMENT",
+          "QUALIFICATION/DEGREE/PROGRAM",
+          "AREA_OF_STUDY/SPECIALITY",
+          "YEAR",
+          "PASSWORD",
+          "DESIGNATION",
+          "EXPIRY_DATE",
+          "RANK",
+          "BATCH",
+          "CADRE",
+          "DOB",
+          "ALTERNATE_EMAIL_ID",
+          "MEMBERSHIP_STATUS",
+          "MEMBERSHIP_TYPE"
+        ]
+      },
+      "uploadInstructions": {
+        "chooseFileText": "Choose a file or drag & drop it here",
+        "maxUsersText": "Maximum 5,000 users at a time",
+        "formatText": "CSV format only",
+        "browseButtonText": "Browse File"
+      },
+      "errorMessages": {
+        "noFileSelected": "Please select a file",
+        "invalidFormat": "Invalid file format. Only CSV CSV files are allowed.",
+        "expiredServiceGroup": "This service group is already expired!!",
+        "noUserDetails": "No user details were found in the uploaded file. Please verify that the file includes the necessary user details.",
+        "queuedImportNotice": "You will receive an email notification for bulk users addition activity."
+      },
+      "finalizeModal": {
+        "title": "Finalize User Import",
+        "description": "Choose an option below to either send a welcome email to all imported users or generate a default password for you to share manually.",
+        "sendEmailsBtnText": "Import & Send Welcome Emails",
+        "defaultPasswordBtnText": "Import with Default Passwords",
+        "cancelBtnText": "Cancel"
+      },
+      "sideBanner": {
+        "heading": "Need to add individual user?",
+        "description": "Our \"Add Single User\" feature lets you quickly onboard individual users with ease and precision — ideal for one-off additions.",
+        "ctaText": "Go to Add Single User"
+      },
+      "autoSampleUsers": [
+        "automationcod01@yopmail.com",
+        "automationcod02@yopmail.com"
+      ],
+      "groups": {
+        "contentGroupDefault": "Select",
+        "contentGroupSingleSelection": "1 group selected",
+        "serviceGroupDefault": "Select",
+        "activeServiceGroup": "AutoSG_AllFields_1790688434169",
+        "expiredServiceGroup": "tester"
+      }
+    },
     "filters": {
       "_description": "Where: tests/admin/user-management/manage-users-filters.spec.ts | Class: ManageUsersPage | Tests: Filter visibility, initial state, service group filter, user type filter, incomplete registrations filter",
       "expandTitle": "Expand Filters",

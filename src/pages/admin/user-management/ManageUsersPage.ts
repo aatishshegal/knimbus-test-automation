@@ -676,6 +676,14 @@ export class ManageUsersPage extends AdminBasePage {
         await this.page.locator('.modal').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
         await this.page.locator('.swal2-container').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
     }
+
+    async deleteUserIfPresent(email: string) {
+        await this.searchForUser(email);
+        const row = this.getRowByEmail(email);
+        if ((await row.count()) > 0 && (await row.first().isVisible().catch(() => false))) {
+            await this.deleteUser(email);
+        }
+    }
     
     async multiSelectDeleteSelected() {
         // When multiple checkboxes are checked, a "Delete" button appears in the table header
