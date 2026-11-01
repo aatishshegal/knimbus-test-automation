@@ -156,6 +156,7 @@ export class AdminApiService {
     twoFactorAuth?: boolean;
     domainRestriction?: string[];
     authDenyPatterns?: { denialPatterns: string[], allowedPatterns: string[] | null };
+    authDenyMessage?: string;
     mandatoryFields?: { fields: string[], isMandatory: boolean };
     allFieldsEditable?: boolean;
     editableFields?: { fields: string[], isEditable: boolean };
@@ -200,6 +201,15 @@ export class AdminApiService {
     if (settings.authDenyPatterns !== undefined) {
       console.log(`[AdminApiService] Updating Auth Denial Patterns -> ${JSON.stringify(settings.authDenyPatterns)}`);
       info.authDenyPatterns = settings.authDenyPatterns;
+      if (settings.authDenyPatterns.denialPatterns.length === 0) {
+        info.authDenyMessage = '';
+      }
+      needsSave = true;
+    }
+
+    if (settings.authDenyMessage !== undefined) {
+      console.log(`[AdminApiService] Updating Auth Denial Message -> ${settings.authDenyMessage}`);
+      info.authDenyMessage = settings.authDenyMessage;
       needsSave = true;
     }
 

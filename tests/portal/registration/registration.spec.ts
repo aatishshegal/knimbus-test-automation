@@ -241,7 +241,8 @@ test.describe('Portal Authentication - Registration Flows', () => {
       authDenyPatterns: {
         denialPatterns: ["gmail.com"], // Add gmail.com and remove others
         allowedPatterns: null
-      }
+      },
+      authDenyMessage: "Access Denied"
     });
     await adminApi.close();
 
