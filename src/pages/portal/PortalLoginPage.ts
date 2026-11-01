@@ -38,8 +38,8 @@ export class PortalLoginPage extends BasePage {
     await feedback.first().waitFor({ state: 'visible', timeout: 10000 });
   }
 
-  async login(email: string, password?: string) {
-    const url = process.env.PORTAL_URL;
+  async login(email: string, password?: string, targetUrl?: string) {
+    const url = targetUrl || process.env.PORTAL_URL;
     if (!url) throw new Error('PORTAL_URL is not defined in .env');
 
     await this.navigateTo(url);

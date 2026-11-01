@@ -160,9 +160,14 @@ export class TopNavigationBar extends BasePage {
   }
 
   async resetLanguageToDefault(defaultLabel: string) {
-    const optionsText = await this.languageSelector.locator('option').allInnerTexts();
-    const hasDefault = optionsText.some(t => t.trim() === defaultLabel);
-    await this.languageSelector.selectOption({ label: hasDefault ? defaultLabel : 'Select Language' });
+    const enOption = this.languageSelector.locator('option[value="en"]');
+    if ((await enOption.count()) > 0) {
+      await this.languageSelector.selectOption({ value: 'en' }).catch(async () => {
+        await this.languageSelector.selectOption({ index: 0 });
+      });
+    } else {
+      await this.languageSelector.selectOption({ index: 0 });
+    }
   }
 
   async openNotificationModal() {
