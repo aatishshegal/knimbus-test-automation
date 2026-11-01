@@ -137,7 +137,7 @@ export default defineConfig({
     },
 
     // --- ADMIN DASHBOARD UI TESTS ---
-    // Run after Pre-Login to ensure tenant user management is isolated
+    // Isolated tenant testing (Codec Network) running on independent session state
     {
       name: 'Admin Dashboard',
       testMatch: /admin\/.*\.spec\.ts/,
@@ -149,7 +149,7 @@ export default defineConfig({
         deviceScaleFactor: undefined,
         storageState: '.auth/admin.json'
       },
-      dependencies: ['admin-setup', 'Portal - Pre-Login'],
+      dependencies: ['admin-setup'],
     }
   ],
 });

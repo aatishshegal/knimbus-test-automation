@@ -56,6 +56,10 @@ export class AdminSidebar {
         await this.navigateToSubMenu('User Management', 'Add Multiple Users');
     }
 
+    async navigateToUserProfileSettings() {
+        await this.navigateToSubMenu('User Management', 'User Profile Settings');
+    }
+
     async navigateToSecuritySettings() {
         await this.navigateToSubMenu('User Management', 'Security Settings');
     }
@@ -70,6 +74,15 @@ export class AdminSidebar {
 
     async navigateToServiceGroups() {
         await this.navigateToSubMenu('User Management', 'Service Groups');
+    }
+
+    // ==========================================
+    // UTILITIES > Notifications
+    // ==========================================
+
+    async navigateToNotifications() {
+        const link = this.page.locator('a[title="Notifications"], a[label="Notifications"]').first();
+        await link.click();
     }
 
     // ==========================================
