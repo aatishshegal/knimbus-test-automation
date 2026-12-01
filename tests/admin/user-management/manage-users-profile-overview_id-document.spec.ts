@@ -32,8 +32,10 @@ test.describe.serial('Manage Users - Profile Overview ID Document Tab', () => {
 
         const adminApi = new AdminApiService();
         await adminApi.initFromState('.auth/admin.json');
-        await adminApi.addSingleUser('IDDoc Validator', validationUserEmail);
-        await adminApi.addSingleUser('IDDoc Committer', commitUserEmail);
+        await Promise.all([
+            adminApi.addSingleUser('IDDoc Validator', validationUserEmail),
+            adminApi.addSingleUser('IDDoc Committer', commitUserEmail)
+        ]);
         await adminApi.close();
     });
 

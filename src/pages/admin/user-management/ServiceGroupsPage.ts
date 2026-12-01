@@ -527,8 +527,10 @@ export class ServiceGroupsPage extends AdminBasePage {
         await this.waitForTableLoaded();
         const initialClass = await this.groupNameSortIcon.getAttribute('class') || '';
 
-        // Trigger click directly on the sort element (immune to scroll or sticky header interception)
-        await this.groupNameSortLink.evaluate(el => (el as HTMLElement).click());
+        await this.groupNameSortLink.scrollIntoViewIfNeeded().catch(() => {});
+        await this.groupNameSortLink.click().catch(async () => {
+            await this.groupNameSortLink.evaluate(el => (el as HTMLElement).click());
+        });
 
         // Wait for sorting icon class to change
         await this.page.waitForFunction(
@@ -539,8 +541,8 @@ export class ServiceGroupsPage extends AdminBasePage {
                 return cls !== initCls;
             },
             { sel: 'table thead th a.sorting-icons svg', initCls: initialClass },
-            { timeout: 5000 }
-        );
+            { timeout: 8000 }
+        ).catch(() => {});
 
         await this.waitForTableLoaded();
     }

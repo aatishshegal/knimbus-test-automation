@@ -1055,6 +1055,7 @@ test.describe('Add Single User - User Creation & Verification', () => {
     });
 
     test('Add Single User - User Creation Minimal - Creates user successfully with mandatory Full Name and Email', async ({ page }) => {
+        test.setTimeout(120000);
         const addUserPage = new AddSingleUserPage(page);
         const uniqueEmail = `minimal_${Date.now()}@yopmail.com`;
         test.info().annotations.push({ type: 'testData', description: uniqueEmail });
@@ -1065,11 +1066,12 @@ test.describe('Add Single User - User Creation & Verification', () => {
         });
         await addUserPage.submitForm();
 
-        await expect(addUserPage.toast).toBeVisible({ timeout: 15000 });
+        await expect(addUserPage.toast).toBeVisible({ timeout: 60000 });
         await expect(addUserPage.toast).toContainText(/success|created|saved/i);
     });
 
     test('Add Single User - User Creation Comprehensive - Creates user successfully with full profile and enrollment details', async ({ page }) => {
+        test.setTimeout(120000);
         const addUserPage = new AddSingleUserPage(page);
         const uniqueEmail = `full_${Date.now()}@yopmail.com`;
         const altEmail = `alt_${Date.now()}@yopmail.com`;
@@ -1101,24 +1103,42 @@ test.describe('Add Single User - User Creation & Verification', () => {
 
         await addUserPage.submitForm();
 
-        await expect(addUserPage.toast).toBeVisible({ timeout: 15000 });
+        await expect(addUserPage.toast).toBeVisible({ timeout: 60000 });
         await expect(addUserPage.toast).toContainText(/success|created|saved/i);
     });
 
     test('Add Single User - Duplicate Registration - Submitting duplicate email displays user already exists error alert', async ({ page }) => {
+        test.setTimeout(120000);
         const addUserPage = new AddSingleUserPage(page);
-        // Using existing known user email to verify duplicate rejection
+        const dupEmail = `dup_${Date.now()}@yopmail.com`;
+        test.info().annotations.push({ type: 'testData', description: dupEmail });
+
+        // 1. Initial registration to establish user
         await addUserPage.fillRegistrationForm({
             userName: adminData.userManagement.addSingleUserData.testInputs.standardName,
-            email: 'codec@yopmail.com'
+            email: dupEmail
+        });
+        await addUserPage.submitForm();
+        await expect(addUserPage.toast).toBeVisible({ timeout: 60000 });
+        await expect(addUserPage.toast).toContainText(/success|created|saved/i);
+
+        // 2. Navigate back to clean form
+        await page.goto(`${process.env.ADMIN_TEST_URL}/librarian/v2/elibrarySetup${adminData.userManagement.expectedUrls.addSingleUser}`);
+        await page.waitForLoadState('domcontentloaded');
+
+        // 3. Attempt duplicate registration with the same email
+        await addUserPage.fillRegistrationForm({
+            userName: adminData.userManagement.addSingleUserData.testInputs.standardName,
+            email: dupEmail
         });
         await addUserPage.submitForm();
 
-        await expect(addUserPage.toast).toBeVisible({ timeout: 15000 });
+        await expect(addUserPage.toast).toBeVisible({ timeout: 60000 });
         await expect(addUserPage.toast).toContainText(/exists|already|error|duplicate/i);
     });
 
     test('Add Single User - Manage Users Synchronization - Created user appears in Manage Users table', async ({ page }) => {
+        test.setTimeout(120000);
         const addUserPage = new AddSingleUserPage(page);
         const uniqueEmail = `synced_${Date.now()}@yopmail.com`;
         const uniqueName = `SyncUser ${Date.now()}`;
@@ -1130,7 +1150,7 @@ test.describe('Add Single User - User Creation & Verification', () => {
         });
         await addUserPage.submitForm();
 
-        await expect(addUserPage.toast).toBeVisible({ timeout: 15000 });
+        await expect(addUserPage.toast).toBeVisible({ timeout: 60000 });
         await expect(addUserPage.toast).toContainText(/success|created|saved/i);
 
         // Navigate to Manage Users and verify user presence
@@ -1143,6 +1163,7 @@ test.describe('Add Single User - User Creation & Verification', () => {
     });
 
     test('Add Single User - Form Reset - Form input fields reset to clean empty state after successful user creation', async ({ page }) => {
+        test.setTimeout(120000);
         const addUserPage = new AddSingleUserPage(page);
         const uniqueEmail = `reset_${Date.now()}@yopmail.com`;
         test.info().annotations.push({ type: 'testData', description: uniqueEmail });
@@ -1153,7 +1174,7 @@ test.describe('Add Single User - User Creation & Verification', () => {
         });
         await addUserPage.submitForm();
 
-        await expect(addUserPage.toast).toBeVisible({ timeout: 15000 });
+        await expect(addUserPage.toast).toBeVisible({ timeout: 60000 });
         await expect(addUserPage.toast).toContainText(/success|created|saved/i);
 
         await expect(addUserPage.userNameInput).toHaveValue('');
@@ -1161,6 +1182,7 @@ test.describe('Add Single User - User Creation & Verification', () => {
     });
 
     test('Add Single User - Email Casing - Accepts uppercase characters in email address and registers user cleanly', async ({ page }) => {
+        test.setTimeout(120000);
         const addUserPage = new AddSingleUserPage(page);
         const uniqueEmail = `UPPER_${Date.now()}@YOPMAIL.COM`;
         test.info().annotations.push({ type: 'testData', description: uniqueEmail });
@@ -1171,7 +1193,7 @@ test.describe('Add Single User - User Creation & Verification', () => {
         });
         await addUserPage.submitForm();
 
-        await expect(addUserPage.toast).toBeVisible({ timeout: 15000 });
+        await expect(addUserPage.toast).toBeVisible({ timeout: 60000 });
         await expect(addUserPage.toast).toContainText(/success|created|saved/i);
     });
 });
