@@ -24,7 +24,6 @@ test.describe('Forgot Password Flow', () => {
 
         await expect(forgotPasswordPage.successMessage).toContainText('Your password has been reset. Kindly check your email for further action.');
 
-        // Yopmail verification
         const yopmailPage = new YopmailPage(page);
         const resetUrl = await yopmailPage.getResetLink(standardUser.email);
         expect(resetUrl).toContain('verifyToken?token=');

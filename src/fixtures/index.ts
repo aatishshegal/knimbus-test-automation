@@ -16,6 +16,8 @@ import { OcaPage } from '@pages/portal/OcaPage';
 import { FeedbackFormPage } from '@pages/portal/FeedbackFormPage';
 import { ArticleRequestFormPage } from '@pages/portal/ArticleRequestFormPage';
 import { BookRequestFormPage } from '@pages/portal/BookRequestFormPage';
+import { SubMenuPage } from '@pages/portal/SubMenuPage';
+import { ExternalLinkPage } from '@pages/portal/ExternalLinkPage';
 import { AdminApiService } from '../api/AdminApiService';
 
 // New API-based helper function to handle Admin Session instantly
@@ -43,6 +45,8 @@ type MyFixtures = {
   feedbackFormPage: FeedbackFormPage;
   articleRequestFormPage: ArticleRequestFormPage;
   bookRequestFormPage: BookRequestFormPage;
+  subMenuPage: SubMenuPage;
+  externalLinkPage: ExternalLinkPage;
   standardUser: { email: string, password: string };
   otpUser: { email: string, password: string };
   mandatoryDetailsUser: { email: string, password: string };
@@ -120,6 +124,14 @@ export const test = base.extend<MyFixtures>({
   bookRequestFormPage: async ({ page }, use) => {
     const bookRequestFormPage = new BookRequestFormPage(page);
     await use(bookRequestFormPage);
+  },
+  subMenuPage: async ({ page }, use) => {
+    const subMenuPage = new SubMenuPage(page);
+    await use(subMenuPage);
+  },
+  externalLinkPage: async ({ page }, use) => {
+    const externalLinkPage = new ExternalLinkPage(page);
+    await use(externalLinkPage);
   },
   standardUser: async ({}, use) => {
     await withApiAdminSetup(async (adminApi) => {

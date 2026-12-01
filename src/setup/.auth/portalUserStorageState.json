@@ -25,7 +25,7 @@
       "value": "prant3_yopmail.com",
       "domain": ".knimbus.com",
       "path": "/",
-      "expires": 1793088984.280503,
+      "expires": 1795600229.090202,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
@@ -35,14 +35,14 @@
       "value": "org_d4ab28f9-9209-48bc-a397-43e51f3d3eaa",
       "domain": ".knimbus.com",
       "path": "/",
-      "expires": 1793088984.280671,
+      "expires": 1795600229.090386,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "SESSION",
-      "value": "Y2NhOGQ2MzMtMWY1Ni00ZTRkLThjOWEtODcxMWQzZTViZGIw",
+      "value": "NmNjMGNhN2ItMmZjMi00NDE5LTk1NTUtODQ2NWJjOWQ3NDcx",
       "domain": "qa-psinstitude.knimbus.com",
       "path": "/",
       "expires": -1,
@@ -92,12 +92,20 @@
           "value": "null"
         },
         {
+          "name": "aiSearchConfig",
+          "value": "{\"ai_search_enabled\":false,\"ai_search_provider\":\"none\",\"ai_search_settings\":{}}"
+        },
+        {
           "name": "displayNames",
           "value": "{\"Multimedia\":\"Multimedia\",\"Notice\":\"Notice\",\"Content\":\"Content\",\"eCatalog\":\"eCatalog\",\"Research\":\"Research\",\"Course\":\"Course\",\"Weblinks\":\"Useful Links\",\"Section\":\"SECTION\",\"Source\":\"Source\",\"Subject\":\"Subject\"}"
         },
         {
           "name": "isSSOEnabled",
           "value": "false"
+        },
+        {
+          "name": "contactNumber",
+          "value": ""
         },
         {
           "name": "profileUrl",
@@ -110,6 +118,10 @@
         {
           "name": "prevUrl",
           "value": "/v2/default/home"
+        },
+        {
+          "name": "smsOtpEnabled",
+          "value": "false"
         },
         {
           "name": "isPublicDiscovery",

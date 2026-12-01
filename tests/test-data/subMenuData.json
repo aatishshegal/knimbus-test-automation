@@ -1,0 +1,31 @@
+{
+  "parentMenuName": "Sub Menus",
+  "expectedSubMenuNames": [
+    "About India"
+  ],
+  "expectedSubMenuItems": [
+    {
+      "name": "About India",
+      "path": "/v2/custom/aboutIndia",
+      "pageTitle": "About India",
+      "sectionHeadings": [
+        "A Nation of Remarkable Scale",
+        "Highlights of Indian Heritage",
+        "From Himalayas to Backwaters"
+      ]
+    }
+  ],
+  "sampleSubMenuItem": "About India",
+  "expectedCustomPageUrl": "/v2/custom/aboutIndia",
+  "expectedPageTitle": "About India",
+  "expectedBreadcrumbHierarchy": [
+    "Sub Menus",
+    "About India"
+  ],
+  "expectedSectionHeadings": [
+    "A Nation of Remarkable Scale",
+    "Highlights of Indian Heritage",
+    "From Himalayas to Backwaters"
+  ]
+}
+

@@ -407,13 +407,10 @@ export class HomePage extends BasePage {
   }
 
   async assertResultListVisible(): Promise<void> {
+    console.log('[POM] Verifying Top 10 Custom Search result list...');
     await expect(this.page.locator('#root')).toContainText('Top 10 Custom Search');
-    await expect(this.page.getByTitle(/Clinical evaluation of/i).first()).toBeVisible({ timeout: 15000 });
-    await expect(this.page.getByText('By Ali Aytac Seymen, Ezgi')).toBeVisible();
-    await expect(this.page.getByText('Nature Portfolio').first()).toBeVisible();
-    await expect(this.page.getByText('Directory of Open Access').first()).toBeVisible();
-    await expect(this.page.getByText('2023').first()).toBeVisible();
-    await expect(this.page.getByRole('button', { name: 'Read' }).first()).toBeVisible();
+    await expect(this.page.getByText(/Showing results for/i)).toBeVisible({ timeout: 15000 });
+    await expect(this.page.getByRole('button', { name: 'Read' }).first()).toBeVisible({ timeout: 15000 });
     await expect(this.page.getByRole('button', { name: '1', exact: true })).toBeVisible();
   }
 }

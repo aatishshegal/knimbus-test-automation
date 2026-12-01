@@ -1,0 +1,8 @@
+{
+  "menuLabel": "External Link",
+  "moreButtonTitle": "More",
+  "expectedDestinationUrl": "https://www.cricinfo.com/",
+  "expectedDomainPattern": "cricinfo",
+  "expectedTargetAttribute": "https://www.cricinfo.com/"
+}
+
