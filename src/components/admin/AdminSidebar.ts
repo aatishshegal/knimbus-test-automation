@@ -52,6 +52,14 @@ export class AdminSidebar {
         await this.navigateToSubMenu('User Management', 'Add Single User');
     }
 
+    async navigateToAddMultipleUsers() {
+        await this.navigateToSubMenu('User Management', 'Add Multiple Users');
+    }
+
+    async navigateToUserProfileSettings() {
+        await this.navigateToSubMenu('User Management', 'User Profile Settings');
+    }
+
     async navigateToSecuritySettings() {
         await this.navigateToSubMenu('User Management', 'Security Settings');
     }
@@ -69,11 +77,121 @@ export class AdminSidebar {
     }
 
     // ==========================================
+    // UTILITIES > Notifications
+    // ==========================================
+
+    async navigateToNotifications() {
+        const link = this.page.locator('a[title="Notifications"], a[label="Notifications"]').first();
+        await link.click();
+    }
+
+    // ==========================================
     // SETUP > Content
     // ==========================================
     
     async navigateToInstituteSubscriptions() {
-        await this.navigateToSubMenu('Content', 'Institute Subscriptions');
+        const contentSubmenu = this.page.locator('li.ps-submenu-root').filter({ hasText: 'Institute Subscriptions' });
+        const targetLink = contentSubmenu.getByRole('link', { name: 'Institute Subscriptions', exact: true });
+        
+        let isVisible = false;
+        try {
+            isVisible = await targetLink.isVisible({ timeout: 1000 });
+        } catch(e) {
+            isVisible = false;
+        }
+
+        if (!isVisible) {
+            await contentSubmenu.locator('a.ps-menu-button').first().click();
+            await targetLink.waitFor({ state: 'visible', timeout: 5000 });
+        }
+        
+        try {
+            await targetLink.click({ timeout: 2000 });
+        } catch (e) {
+            await targetLink.evaluate((node) => (node as HTMLElement).click());
+        }
+    }
+
+    async navigateToOffCampusAccess() {
+        const contentSubmenu = this.page.locator('li.ps-submenu-root').filter({ hasText: 'Off-Campus Access' });
+        const targetLink = contentSubmenu.getByRole('link', { name: 'Off-Campus Access', exact: true });
+        
+        let isVisible = false;
+        try {
+            isVisible = await targetLink.isVisible({ timeout: 1000 });
+        } catch(e) {
+            isVisible = false;
+        }
+
+        if (!isVisible) {
+            await contentSubmenu.locator('a.ps-menu-button').first().click();
+            await targetLink.waitFor({ state: 'visible', timeout: 5000 });
+        }
+        
+        try {
+            await targetLink.click({ timeout: 2000 });
+        } catch (e) {
+            await targetLink.evaluate((node) => (node as HTMLElement).click());
+        }
+    }
+
+    async navigateToSections() {
+        const contentSubmenu = this.page.locator('li.ps-submenu-root').filter({ hasText: 'Content' });
+        const targetLink = this.page.locator('a[href="/librarian/v2/elibrarySetup/content/sections"], a[label="Sections"], a[title="Sections"]').first();
+        
+        let isVisible = false;
+        try {
+            isVisible = await targetLink.isVisible({ timeout: 1000 });
+        } catch(e) {
+            isVisible = false;
+        }
+
+        if (!isVisible) {
+            await contentSubmenu.locator('a.ps-menu-button').first().click();
+            await targetLink.waitFor({ state: 'visible', timeout: 5000 });
+        }
+        
+        try {
+            await targetLink.click({ timeout: 2000 });
+        } catch (e) {
+            await targetLink.evaluate((node) => (node as HTMLElement).click());
+        }
+    }
+
+    async navigateToUsefulLinks() {
+        const contentSubmenu = this.page.locator('li.ps-submenu-root').filter({ hasText: 'Content' });
+        const targetLink = this.page.locator('a[href="/librarian/v2/elibrarySetup/content/usefulLinks"], a[label="Useful Links"]').first();
+        
+        let isVisible = false;
+        try {
+            isVisible = await targetLink.isVisible({ timeout: 1000 });
+        } catch(e) {
+            isVisible = false;
+        }
+
+        if (!isVisible) {
+            await contentSubmenu.locator('a.ps-menu-button').first().click();
+            await targetLink.waitFor({ state: 'visible', timeout: 5000 });
+        }
+        
+        try {
+            await targetLink.click({ timeout: 2000 });
+        } catch (e) {
+            await targetLink.evaluate((node) => (node as HTMLElement).click());
+        }
+    }
+
+    // ==========================================
+    // SETUP > Library Settings
+    // ==========================================
+
+    async navigateToLibrarySettings() {
+        const targetLink = this.page.locator('a[href="/librarian/v2/elibrarySetup/librarySettings"], a[title="Library Settings"]').first();
+        try {
+            await targetLink.click({ timeout: 2000 });
+        } catch (e) {
+            await targetLink.evaluate((node) => (node as HTMLElement).click());
+        }
     }
 
     // (We will add more methods here as needed for specific test cases)

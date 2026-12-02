@@ -42,7 +42,7 @@ export class RegistrationPage extends BasePage {
     this.FullName = page.locator('input#userName');
     this.Email = page.locator('input#email');
     this.Password = page.locator('input#password');
-    this.termsCheckbox = page.getByRole('checkbox', { name: 'I have read and agree to the' });
+    this.termsCheckbox = page.locator('input[type="checkbox"]');
     this.continueButton = page.getByRole('button', { name: /Next|Continue/i });
 
     // Initializing new locators using actual DOM names and IDs
@@ -82,8 +82,29 @@ export class RegistrationPage extends BasePage {
   }
 
   async acceptTermsAndConditions() {
-    console.log(`[RegistrationPage] Checking Terms & Conditions checkbox...`);
-    await this.termsCheckbox.check({ force: true });
+    const termsCheckbox = this.page.locator('#termAndCondition, input[name="termAndCondition"]');
+    const termsLabel = this.page.locator('label[for="termAndCondition"]');
+
+    // Wait briefly for the T&C element to attach to DOM if enabled on tenant
+    try {
+      await termsCheckbox.waitFor({ state: 'attached', timeout: 3000 });
+    } catch {
+      // T&C is not enabled on this tenant
+    }
+
+    if ((await termsCheckbox.count()) > 0) {
+      console.log(`[RegistrationPage] Checking Terms & Conditions checkbox...`);
+      const isChecked = await termsCheckbox.isChecked().catch(() => false);
+      if (!isChecked) {
+        await termsLabel.click({ force: true }).catch(async () => {
+          await termsCheckbox.check({ force: true });
+        });
+      }
+      if (!(await termsCheckbox.isChecked().catch(() => false))) {
+        await termsCheckbox.check({ force: true });
+      }
+      await this.page.waitForTimeout(300);
+    }
   }
   
   async submitRegistration() {

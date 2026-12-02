@@ -7,11 +7,24 @@ export class AdminApiService {
   private readonly baseUrl: string;
   private lastUsername?: string;
   private lastPassword?: string;
+  private cachedOrgId?: string;
+  private cachedLibraryId?: string;
 
   constructor() {
-    this.baseUrl = process.env.DASHBOARD_URL || 'https://qa.knimbus.com';
+    this.baseUrl = process.env.DASHBOARD_URL || 'https://qa-v2.knimbus.com';
     // We assume the API is at the same base domain. Adjust if API is on a different subdomain.
-    // In our capture, login was at https://qa.knimbus.com/login
+    // In our capture, login was at https://qa-v2.knimbus.com/login
+  }
+
+  private getDefaultHeaders() {
+    return {
+      'Accept': 'application/json, text/plain, */*',
+      'Content-Type': 'application/json;charset=UTF-8',
+      'Origin': this.baseUrl,
+      'Referer': `${this.baseUrl}/`,
+      'X-Requested-With': 'XMLHttpRequest',
+      'product-version': 'v3'
+    };
   }
 
   /**
@@ -24,11 +37,11 @@ export class AdminApiService {
     console.log(`[AdminApiService] Authenticating ${username} via API...`);
     this.apiContext = await request.newContext({
       baseURL: this.baseUrl,
-      extraHTTPHeaders: {
-        'Accept': 'application/json, text/plain, */*',
-        'Content-Type': 'application/json;charset=UTF-8'
-      }
+      extraHTTPHeaders: this.getDefaultHeaders()
     });
+
+    // Warm up session/load-balancer cookies before posting credentials
+    await this.apiContext.get('/');
 
     const loginRes = await this.apiContext.post('/login', {
       data: { username, password }
@@ -36,6 +49,17 @@ export class AdminApiService {
 
     if (!loginRes.ok()) {
       throw new Error(`API Login failed with status: ${loginRes.status()}`);
+    }
+
+    const loginText = await loginRes.text();
+    let loginJson: { signin?: string; errorLockedMessage?: string } | null = null;
+    try {
+      loginJson = JSON.parse(loginText);
+    } catch {
+      // Non-JSON response fallback
+    }
+    if (loginJson && loginJson.signin !== 'TRUE') {
+      throw new Error(`API Login rejected (${loginText})`);
     }
     
     // Also add logging just like the UI does (optional, but good for parity)
@@ -55,14 +79,13 @@ export class AdminApiService {
    * Initializes the API context using an existing saved storage state (cookies)
    * to prevent generating a new session token that invalidates the UI session.
    */
-  async initFromState(storageStatePath: string = '.auth/admin.json') {
+  async initFromState(storageStatePath: string = '.auth/admin.json', username = process.env.ADMIN_TEST_EMAIL as string, password = process.env.ADMIN_TEST_PASSWORD as string) {
+    this.lastUsername = username;
+    this.lastPassword = password;
     this.apiContext = await request.newContext({
       baseURL: this.baseUrl,
       storageState: storageStatePath,
-      extraHTTPHeaders: {
-        'Accept': 'application/json, text/plain, */*',
-        'Content-Type': 'application/json;charset=UTF-8'
-      }
+      extraHTTPHeaders: this.getDefaultHeaders()
     });
     console.log(`[AdminApiService] API context initialized from state: ${storageStatePath}`);
   }
@@ -156,6 +179,7 @@ export class AdminApiService {
     twoFactorAuth?: boolean;
     domainRestriction?: string[];
     authDenyPatterns?: { denialPatterns: string[], allowedPatterns: string[] | null };
+    authDenyMessage?: string;
     mandatoryFields?: { fields: string[], isMandatory: boolean };
     allFieldsEditable?: boolean;
     editableFields?: { fields: string[], isEditable: boolean };
@@ -200,6 +224,15 @@ export class AdminApiService {
     if (settings.authDenyPatterns !== undefined) {
       console.log(`[AdminApiService] Updating Auth Denial Patterns -> ${JSON.stringify(settings.authDenyPatterns)}`);
       info.authDenyPatterns = settings.authDenyPatterns;
+      if (settings.authDenyPatterns.denialPatterns.length === 0) {
+        info.authDenyMessage = '';
+      }
+      needsSave = true;
+    }
+
+    if (settings.authDenyMessage !== undefined) {
+      console.log(`[AdminApiService] Updating Auth Denial Message -> ${settings.authDenyMessage}`);
+      info.authDenyMessage = settings.authDenyMessage;
       needsSave = true;
     }
 
@@ -292,20 +325,29 @@ export class AdminApiService {
   }
 
   /**
-   * Adds a new single user via the User Management API.
+   * Adds a new single user via the User Management API with timeout and retries.
    */
-  async addSingleUser(username: string, email: string) {
+  async addSingleUser(username: string, email: string, retries = 2): Promise<void> {
     console.log(`[AdminApiService] Creating new user: ${username} (${email})...`);
     const context = this.getContext();
-    const dto = await this.getElibraryDTO();
     
-    if (!dto.organizationDTO?.orgId || !dto.elibraryInfoDTO?.libraryId) {
+    let orgId = this.cachedOrgId;
+    let libraryId = this.cachedLibraryId;
+    if (!orgId || !libraryId) {
+      const dto = await this.getElibraryDTO();
+      this.cachedOrgId = dto.organizationDTO?.orgId;
+      this.cachedLibraryId = dto.elibraryInfoDTO?.libraryId;
+      orgId = this.cachedOrgId;
+      libraryId = this.cachedLibraryId;
+    }
+    
+    if (!orgId || !libraryId) {
        throw new Error("Unable to extract orgId or libraryId from DTO");
     }
 
     const payload = {
-      orgId: dto.organizationDTO.orgId,
-      libraryId: dto.elibraryInfoDTO.libraryId,
+      orgId: orgId,
+      libraryId: libraryId,
       role: "STUDENT",
       userName: username,
       email: email,
@@ -313,11 +355,23 @@ export class AdminApiService {
       contentGroupIds: []
     };
 
-    const res = await context.post('/ws/addNewUser', { data: payload });
-    const text = await res.text();
-    console.log(`[AdminApiService] addNewUser response for ${email}: ${text}`);
-    if (!res.ok()) throw new Error(`Failed to add user via API: ${res.status()}`);
-    console.log(`[AdminApiService] User ${email} created successfully.`);
+    try {
+      const res = await context.post('/ws/addNewUser', { 
+        data: payload,
+        timeout: 15000 
+      });
+      const text = await res.text();
+      console.log(`[AdminApiService] addNewUser response for ${email}: ${text}`);
+      if (!res.ok()) throw new Error(`Failed to add user via API: ${res.status()}`);
+      console.log(`[AdminApiService] User ${email} created successfully.`);
+    } catch (err: any) {
+      if (retries > 0) {
+        console.warn(`[AdminApiService] addSingleUser encounter (${err.message}). Retrying in 1.5s (${retries} retries left)...`);
+        await new Promise(r => setTimeout(r, 1500));
+        return this.addSingleUser(username, email, retries - 1);
+      }
+      throw err;
+    }
   }
 
   /**

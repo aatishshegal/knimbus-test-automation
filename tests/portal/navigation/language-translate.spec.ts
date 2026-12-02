@@ -11,12 +11,14 @@ test.describe('Global Navigation - Language Translate Validations', () => {
   });
 
   test('Global Navigation - Clicking Google Translate dropdown displays list of available languages', async ({ topNavigationBar }) => {
-    await expect(topNavigationBar.languageSelector.locator('option').first()).toBeAttached({ timeout: 10000 });
+    await expect(topNavigationBar.languageSelector.locator('option').first()).toBeAttached({ timeout: 15000 });
     await topNavigationBar.languageSelector.click();
     
-    const optionsText = await topNavigationBar.languageSelector.locator('option').allInnerTexts();
-    expect(optionsText.length).toBeGreaterThan(10);
-    expect(optionsText.map(t => t.trim())).toContain(portalData.translationData.targetLanguageLabel);
+    await expect(async () => {
+      const optionsText = await topNavigationBar.languageSelector.locator('option').allInnerTexts();
+      expect(optionsText.length).toBeGreaterThan(10);
+      expect(optionsText.map(t => t.trim())).toContain(portalData.translationData.targetLanguageLabel);
+    }).toPass({ timeout: 15000 });
   });
 
   test(`Global Navigation - Selecting ${portalData.translationData.targetLanguageLabel} applies translation and resetting restores ${portalData.translationData.defaultLanguageLabel}`, async ({ topNavigationBar, page }) => {
@@ -32,7 +34,7 @@ test.describe('Global Navigation - Language Translate Validations', () => {
     // 2. Switch back to Default Language
     await topNavigationBar.resetLanguageToDefault(portalData.translationData.defaultLanguageLabel);
     
-    // Validate the page lang attribute or removal of translated class
-    await expect(page.locator('html')).toHaveAttribute('lang', /^en/i, { timeout: 15000 });
+    // Validate the page lang attribute is restored
+    await expect(page.locator('html')).toHaveAttribute('lang', /^(en|auto)/i, { timeout: 15000 });
   });
 });

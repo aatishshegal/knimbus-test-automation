@@ -234,8 +234,10 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
         test.beforeAll(async () => {
             const adminApi = new AdminApiService();
             await adminApi.initFromState('.auth/admin.json');
-            await adminApi.addSingleUser("ContentGroup UserA", cgEmailA);
-            await adminApi.addSingleUser("ContentGroup UserB", cgEmailB);
+            await Promise.all([
+                adminApi.addSingleUser("ContentGroup UserA", cgEmailA),
+                adminApi.addSingleUser("ContentGroup UserB", cgEmailB)
+            ]);
             await adminApi.close();
         });
 
@@ -485,8 +487,10 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
                 twoFactorAuth: false,
                 mandatoryFields: { fields: [], isMandatory: false }
             });
-            await adminApi.addSingleUser("ServiceGroup UserA", sgEmailA);
-            await adminApi.addSingleUser("ServiceGroup UserB", sgEmailB);
+            await Promise.all([
+                adminApi.addSingleUser("ServiceGroup UserA", sgEmailA),
+                adminApi.addSingleUser("ServiceGroup UserB", sgEmailB)
+            ]);
             await adminApi.close();
         });
 

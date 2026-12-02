@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { ContentGroupsPage } from '../../../src/pages/admin/user-management/ContentGroupsPage';
 import { ManageUsersPage } from '../../../src/pages/admin/user-management/ManageUsersPage';
+import { AdminApiService } from '../../../src/api/AdminApiService';
 import adminData from '../../test-data/admin-data.json';
 
 /**
@@ -19,8 +20,15 @@ test.describe('User Management - Content Groups', () => {
     const uniqueTimestamp = Date.now();
     const dynamicGroupName = `CG_Auto_${uniqueTimestamp}`;
     const dynamicEditName = `CG_Edit_${uniqueTimestamp}`;
-    const targetUserEmail = cgData.crossModuleUser.email;
-    const targetUserName = cgData.crossModuleUser.name;
+    const targetUserEmail = cgData.crossModuleUser.email.replace('@', `${uniqueTimestamp}@`);
+    const targetUserName = `${cgData.crossModuleUser.name} ${uniqueTimestamp}`;
+
+    test.beforeAll(async () => {
+        const adminApi = new AdminApiService();
+        await adminApi.initFromState('.auth/admin.json');
+        await adminApi.addSingleUser(targetUserName, targetUserEmail);
+        await adminApi.close();
+    });
 
     test.beforeEach(async ({ page }) => {
         contentGroupsPage = new ContentGroupsPage(page);
@@ -344,7 +352,7 @@ test.describe('User Management - Content Groups', () => {
         test.info().annotations.push({ type: 'testData', description: cgData.existingGroups.science });
         const initialCount = await contentGroupsPage.getAssociatedSectionsCount(cgData.existingGroups.science);
         await contentGroupsPage.clickAddSection(cgData.existingGroups.science);
-        await contentGroupsPage.sectionCheckboxes.first().click();
+        await contentGroupsPage.checkFirstUncheckedSection();
         await contentGroupsPage.updateSections();
         const updatedCount = await contentGroupsPage.getAssociatedSectionsCount(cgData.existingGroups.science);
         expect(updatedCount).toBe(initialCount + 1);
@@ -354,7 +362,7 @@ test.describe('User Management - Content Groups', () => {
         test.info().annotations.push({ type: 'testData', description: cgData.existingGroups.science });
         const countBefore = await contentGroupsPage.getAssociatedSectionsCount(cgData.existingGroups.science);
         await contentGroupsPage.clickAddSection(cgData.existingGroups.science);
-        await contentGroupsPage.sectionCheckboxes.first().click();
+        await contentGroupsPage.uncheckFirstCheckedSection();
         await contentGroupsPage.updateSections();
         const countAfter = await contentGroupsPage.getAssociatedSectionsCount(cgData.existingGroups.science);
         expect(countAfter).toBe(countBefore - 1);
@@ -425,7 +433,7 @@ test.describe('User Management - Content Groups', () => {
 
         // 2. Navigate to Manage Users and verify Content Group is present in User Profile Overview
         const manageUsersPage = new ManageUsersPage(page);
-        const manageUsersUrl = (process.env.ADMIN_TEST_URL || 'https://qa.knimbus.com') + '/librarian/v2/elibrarySetup' + adminData.userManagement.expectedUrls.manageUsers;
+        const manageUsersUrl = (process.env.ADMIN_TEST_URL || 'https://qa-v2.knimbus.com') + '/librarian/v2/elibrarySetup' + adminData.userManagement.expectedUrls.manageUsers;
         await page.goto(manageUsersUrl, { waitUntil: 'networkidle' });
         await manageUsersPage.searchForUser(targetUserEmail);
         await manageUsersPage.clickUserDetailsOverview(targetUserEmail);
@@ -448,7 +456,7 @@ test.describe('User Management - Content Groups', () => {
 
         // 2. Navigate to Manage Users and verify Content Group is no longer present
         const manageUsersPage = new ManageUsersPage(page);
-        const manageUsersUrl = (process.env.ADMIN_TEST_URL || 'https://qa.knimbus.com') + '/librarian/v2/elibrarySetup' + adminData.userManagement.expectedUrls.manageUsers;
+        const manageUsersUrl = (process.env.ADMIN_TEST_URL || 'https://qa-v2.knimbus.com') + '/librarian/v2/elibrarySetup' + adminData.userManagement.expectedUrls.manageUsers;
         await page.goto(manageUsersUrl, { waitUntil: 'networkidle' });
         await manageUsersPage.searchForUser(targetUserEmail);
         await manageUsersPage.clickUserDetailsOverview(targetUserEmail);
