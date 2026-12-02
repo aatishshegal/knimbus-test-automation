@@ -1,5 +1,7 @@
 import { Locator, Page, expect } from '@playwright/test';
 import { BasePage } from '../BasePage';
+import { PortalLoginPage } from './PortalLoginPage';
+import { TermsAndConditionsModal } from './TermsAndConditionsModal';
 
 export class TopNavigationBar extends BasePage {
   readonly searchInput: Locator;
@@ -104,7 +106,64 @@ export class TopNavigationBar extends BasePage {
     await this.autoSuggestionBox.waitFor({ state: 'visible', timeout: 15000 });
   }
 
+  /**
+   * Self-healing session guard: if the cached portal session (.auth/user.json) expired
+   * or redirected to the public landing page, re-authenticates up to `maxRetries` times,
+   * refreshes `.auth/user.json`, and allows the test to resume seamlessly.
+   */
+  async ensureLoggedIn(maxRetries: number = 3): Promise<void> {
+    await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+
+    const isDropdownVisible = await this.profileDropdown.waitFor({ state: 'visible', timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (isDropdownVisible) return;
+
+    const signInButton = this.page.getByRole('button', { name: 'Sign in' });
+    const isLoggedOut = this.page.url().includes('landingPage') || await signInButton.isVisible().catch(() => false);
+
+    if (!isLoggedOut) {
+      const appearedAfterWait = await this.profileDropdown.waitFor({ state: 'visible', timeout: 10000 })
+        .then(() => true)
+        .catch(() => false);
+      if (appearedAfterWait) return;
+    }
+
+    const email = process.env.HOME_PAGE_USER_EMAIL;
+    const password = process.env.HOME_PAGE_USER_PASSWORD;
+    const portalUrl = process.env.PORTAL_URL;
+    if (!email || !password || !portalUrl) {
+      throw new Error('HOME_PAGE_USER_EMAIL, HOME_PAGE_USER_PASSWORD, or PORTAL_URL is not defined in .env');
+    }
+
+    const loginPage = new PortalLoginPage(this.page);
+    const tcModal = new TermsAndConditionsModal(this.page);
+    let lastError: unknown;
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        console.log(`[Session Heal] Portal session expired or logged out. Re-login attempt ${attempt}/${maxRetries} for ${email}...`);
+        await this.page.context().clearCookies().catch(() => {});
+        await loginPage.login(email, password, portalUrl);
+        await this.page.waitForTimeout(1000);
+        await tcModal.handleTermsAndConditionsIfVisible();
+        await this.profileDropdown.waitFor({ state: 'visible', timeout: 15000 });
+        await this.page.context().storageState({ path: '.auth/user.json' }).catch(() => {});
+        console.log(`[Session Heal] Re-login succeeded on attempt ${attempt}/${maxRetries}. Session refreshed in .auth/user.json.`);
+        return;
+      } catch (err) {
+        lastError = err;
+        console.warn(`[Session Heal] Re-login attempt ${attempt}/${maxRetries} failed.`);
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error(`Portal session re-login failed after ${maxRetries} attempts`);
+  }
+
   async openProfileMenu() {
+    await this.ensureLoggedIn(3);
     await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
 
     // Auto-dismiss T&C popup if it rendered asynchronously
@@ -171,6 +230,7 @@ export class TopNavigationBar extends BasePage {
   }
 
   async openNotificationModal() {
+    await this.ensureLoggedIn(3);
     await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
 
     // Auto-dismiss T&C popup if it rendered asynchronously

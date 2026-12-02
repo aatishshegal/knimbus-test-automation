@@ -125,7 +125,7 @@ export class ContentGroupsPage extends AdminBasePage {
     }
 
     async navigate(): Promise<void> {
-        const url = (process.env.ADMIN_TEST_URL || 'https://qa.knimbus.com') + '/librarian/v2/elibrarySetup/userManagement/contentGroups';
+        const url = (process.env.ADMIN_TEST_URL || 'https://qa-v2.knimbus.com') + '/librarian/v2/elibrarySetup/userManagement/contentGroups';
         await this.page.goto(url, { waitUntil: 'networkidle' });
         await this.waitForTableLoaded();
     }
@@ -137,15 +137,24 @@ export class ContentGroupsPage extends AdminBasePage {
 
     // --- Search Helpers ---
     async searchGroup(query: string): Promise<void> {
+        await this.searchInput.scrollIntoViewIfNeeded().catch(() => {});
+        const currentVal = await this.searchInput.inputValue().catch(() => '');
+        if (currentVal.trim() === query.trim()) {
+            const row = this.getGroupRow(query);
+            if (await row.isVisible({ timeout: 1500 }).catch(() => false)) {
+                return;
+            }
+        }
         await this.clearSearch().catch(() => {});
+        await this.searchInput.scrollIntoViewIfNeeded().catch(() => {});
+        await this.searchInput.waitFor({ state: 'visible', timeout: 5000 });
+        await this.searchInput.fill(query);
         const responsePromise = this.page.waitForResponse(
             resp => resp.url().includes('listUserGroup') && resp.status() === 200,
             { timeout: 15000 }
         ).catch(() => null);
-        await this.searchInput.fill(query);
-        const searchBtn = this.page.locator('button:has(svg[data-icon="magnifying-glass"]), button.btn-primary:has(i.fa-search)').first();
-        if (await searchBtn.isEnabled().catch(() => false)) {
-            await searchBtn.click();
+        if (await this.searchSubmitBtn.isEnabled().catch(() => false)) {
+            await this.searchSubmitBtn.click();
         } else {
             await this.searchInput.press('Enter');
         }
@@ -157,15 +166,16 @@ export class ContentGroupsPage extends AdminBasePage {
         if (await this.searchClearBtn.isVisible().catch(() => false)) {
             const responsePromise = this.page.waitForResponse(
                 resp => resp.url().includes('listUserGroup') && resp.status() === 200,
-                { timeout: 4000 }
+                { timeout: 5000 }
             ).catch(() => null);
             await this.searchClearBtn.click();
             await responsePromise;
             await this.waitForTableLoaded();
         } else {
-            await this.searchInput.fill('');
-            await this.page.reload({ waitUntil: 'networkidle' });
-            await this.waitForTableLoaded();
+            const val = await this.searchInput.inputValue().catch(() => '');
+            if (val) {
+                await this.searchInput.fill('');
+            }
         }
     }
 
@@ -185,7 +195,7 @@ export class ContentGroupsPage extends AdminBasePage {
         }
         await this.searchGroup(groupName);
         const searchRow = this.getGroupRow(groupName);
-        const visible = await searchRow.isVisible({ timeout: 3000 }).catch(() => false);
+        const visible = await searchRow.isVisible({ timeout: 6000 }).catch(() => false);
         await this.clearSearch().catch(() => {});
         return visible;
     }
@@ -195,14 +205,6 @@ export class ContentGroupsPage extends AdminBasePage {
         let row = this.getGroupRow(groupName);
         if (await row.isVisible({ timeout: 1500 }).catch(() => false)) {
             return row;
-        }
-        if (await this.loadMoreBtn.isVisible().catch(() => false)) {
-            await this.loadMoreBtn.click();
-            await this.page.waitForTimeout(500);
-            row = this.getGroupRow(groupName);
-            if (await row.isVisible({ timeout: 1500 }).catch(() => false)) {
-                return row;
-            }
         }
         await this.searchGroup(groupName);
         const searchRow = this.getGroupRow(groupName);
@@ -278,12 +280,17 @@ export class ContentGroupsPage extends AdminBasePage {
         await this.clickCreateGroup();
         await this.fillGroupName(name);
         await this.fillDescription(description);
-        const responsePromise = this.page.waitForResponse(
+        const savePromise = this.page.waitForResponse(
+            resp => resp.url().includes('addUserGroup') && resp.status() === 200,
+            { timeout: 15000 }
+        ).catch(() => null);
+        const listPromise = this.page.waitForResponse(
             resp => resp.url().includes('listUserGroup') && resp.status() === 200,
             { timeout: 15000 }
         ).catch(() => null);
         await this.clickSave();
-        await responsePromise;
+        await savePromise;
+        await listPromise;
         await this.modal.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
         await this.waitForTableLoaded();
     }
@@ -308,12 +315,17 @@ export class ContentGroupsPage extends AdminBasePage {
         await this.clickEditGroup(oldName);
         await this.fillGroupName(newName);
         await this.fillDescription(description);
-        const responsePromise = this.page.waitForResponse(
+        const updatePromise = this.page.waitForResponse(
+            resp => resp.url().includes('updateUserGroup') && resp.status() === 200,
+            { timeout: 15000 }
+        ).catch(() => null);
+        const listPromise = this.page.waitForResponse(
             resp => resp.url().includes('listUserGroup') && resp.status() === 200,
             { timeout: 15000 }
         ).catch(() => null);
         await this.clickSave();
-        await responsePromise;
+        await updatePromise;
+        await listPromise;
         await this.modal.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
         await this.waitForTableLoaded();
     }
@@ -375,6 +387,28 @@ export class ContentGroupsPage extends AdminBasePage {
     async toggleSection(sectionName: string): Promise<void> {
         const cb = await this.getSectionCheckbox(sectionName);
         await cb.click();
+    }
+
+    async checkFirstUncheckedSection(): Promise<void> {
+        const count = await this.sectionCheckboxes.count();
+        for (let i = 0; i < count; i++) {
+            const cb = this.sectionCheckboxes.nth(i);
+            if (!(await cb.isChecked())) {
+                await cb.click();
+                return;
+            }
+        }
+    }
+
+    async uncheckFirstCheckedSection(): Promise<void> {
+        const count = await this.sectionCheckboxes.count();
+        for (let i = 0; i < count; i++) {
+            const cb = this.sectionCheckboxes.nth(i);
+            if (await cb.isChecked()) {
+                await cb.click();
+                return;
+            }
+        }
     }
 
     async updateSections(): Promise<void> {

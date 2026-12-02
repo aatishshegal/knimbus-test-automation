@@ -39,6 +39,7 @@ test.describe('Profile Details - Password Management', () => {
     test.describe('Profile Password - UI Controls', () => {
         test.beforeEach(async ({ page, topNavigationBar, profilePage }) => {
             await page.goto(process.env.PORTAL_URL as string);
+            await topNavigationBar.ensureLoggedIn(3);
             await expect(topNavigationBar.profileDropdown).toBeVisible({ timeout: 15000 });
             
             await topNavigationBar.openProfileMenu();
@@ -93,6 +94,7 @@ test.describe('Profile Details - Password Management', () => {
     test.describe('Profile Password - Input Validation Scenarios', () => {
         test.beforeEach(async ({ page, topNavigationBar, profilePage }) => {
             await page.goto(process.env.PORTAL_URL as string);
+            await topNavigationBar.ensureLoggedIn(3);
             await expect(topNavigationBar.profileDropdown).toBeVisible({ timeout: 15000 });
             
             await topNavigationBar.openProfileMenu();

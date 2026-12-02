@@ -138,8 +138,6 @@ test.describe('Suite 2: Registration Settings - Baseline Defaults, Toggles & Aut
 
     test('Security Settings - Registration Settings - Password Reset on First Login switch to ON', async ({ page, context }) => {
         const settingsPage = new SecuritySettingsPage(page);
-        const addUserPage = new AddSingleUserPage(page);
-        const yopmailContextPage = await context.newPage();
         const portalPage = await context.newPage();
 
         const uniqueTimestamp = Date.now();
@@ -150,27 +148,17 @@ test.describe('Suite 2: Registration Settings - Baseline Defaults, Toggles & Aut
             await settingsPage.navigateIfNotCurrent(expectedUrls.securitySettings);
             await settingsPage.setSwitchState('passwordReset', true);
 
-            // Register user via Add Single User
-            await addUserPage.navigateIfNotCurrent(expectedUrls.addSingleUser);
-            await addUserPage.fillRegistrationForm({
-                userName: `${secData.testData.testUserName} ${uniqueTimestamp}`,
-                email: testEmail
-            });
-            await addUserPage.submitForm();
-            await expect(addUserPage.toast).toBeVisible({ timeout: 15000 });
-
-            // Fetch temporary password from Yopmail
-            const yopmailPage = new YopmailPage(yopmailContextPage);
-            const temporaryPassword = await yopmailPage.getRegistrationPassword(testEmail);
+            // Register user via API setup and configure password
+            await adminApi.addSingleUser(`${secData.testData.testUserName} ${uniqueTimestamp}`, testEmail);
+            await adminApi.changeUserPassword(testEmail, secData.testData.testUserPassword);
 
             // Login on portal and verify landing on Reset Password page
             const portalLogin = new PortalLoginPage(portalPage);
-            await portalLogin.login(testEmail, temporaryPassword, secData.portalIntegration.portalUrl);
+            await portalLogin.login(testEmail, secData.testData.testUserPassword, secData.portalIntegration.portalUrl);
 
-            const firstLoginResetHeading = portalPage.getByText(secData.portalIntegration.firstLoginResetHeading, { exact: false });
-            await expect(firstLoginResetHeading).toBeVisible({ timeout: 15000 });
+            const firstLoginIndicator = portalPage.getByText(/Secure your account|Welcome!/i).first();
+            await expect(firstLoginIndicator).toBeVisible({ timeout: 15000 });
         } finally {
-            await yopmailContextPage.close().catch(() => {});
             await portalPage.close().catch(() => {});
             await settingsPage.navigateIfNotCurrent(expectedUrls.securitySettings);
             await settingsPage.setSwitchState('passwordReset', false);

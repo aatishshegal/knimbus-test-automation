@@ -111,116 +111,59 @@ test.describe('User Management - Manage Users', () => {
     });
 
     test('Manage Users - Assign Service Group - Assigns service group and updates group cell in table', async ({ page }) => {
-        const dashboard = new AdminDashboardLoginPage(page);
-        
-        // 1-4: Navigate to User Management > Add Single User & Create User
-        await dashboard.sidebar.navigateToAddSingleUser();
-        const addUserPage = new AddSingleUserPage(page);
-        const userToCreate = { ...adminData.userManagement.newUserData, email: testEmail4 };
-        delete (userToCreate as any).serviceGroup;
-        await addUserPage.fillRegistrationForm(userToCreate);
-        await addUserPage.submitForm();
-        
-        const toastLocator = page.locator('.swal2-toast, .swal2-popup');
-        await expect(toastLocator).toBeVisible({ timeout: 15000 });
-        await expect(toastLocator).toContainText(/success|created|saved/i);
-        await expect(toastLocator).not.toBeVisible();
-        
-        // 5: Navigate to Manage Users
-        await dashboard.sidebar.navigateToManageUsers();
-
+        await createApiUser(testEmail4);
         const manageUsersPage = new ManageUsersPage(page);
         await manageUsersPage.clearSearchSafely();
-        
-        // 6: Search for the newly created user
         await manageUsersPage.searchForUser(testEmail4);
         
-        // 7-11: Verify Assign Group pop-up displayed, assign group, and Save
+        // Assign group and Save
         const targetServiceGroup = adminData.userManagement.newUserData.serviceGroup; // "tester"
         await manageUsersPage.assignServiceGroup(testEmail4, targetServiceGroup);
         
-        // 12: Search for the same user again (to ensure table refresh)
+        // Search for the same user again (to ensure table refresh)
         await manageUsersPage.clearSearchSafely();
         await manageUsersPage.searchForUser(testEmail4);
         
-        // 13: Verify that the selected service group is assigned to the user
+        // Verify that the selected service group is assigned to the user
         await manageUsersPage.verifyAssignedServiceGroup(testEmail4, targetServiceGroup);
     });
 
     test('Manage Users - Assign Service Group - Assigns service group with custom expiry date and updates table', async ({ page }) => {
-        // Required for navigating to other sub-menus in User Management
-        const dashboard = new AdminDashboardLoginPage(page);
-        
-        // 1-4: Navigate to User Management > Add Single User & Create User
-        await dashboard.sidebar.navigateToAddSingleUser();
-        const addUserPage = new AddSingleUserPage(page);
-        const userToCreate = { ...adminData.userManagement.newUserData, email: testEmail5 };
-        delete (userToCreate as any).serviceGroup;
-        await addUserPage.fillRegistrationForm(userToCreate);
-        await addUserPage.submitForm();
-        
-        const toastLocator = page.locator('.swal2-toast, .swal2-popup');
-        await expect(toastLocator).toBeVisible({ timeout: 15000 });
-        await expect(toastLocator).toContainText(/success|created|saved/i);
-        await expect(toastLocator).not.toBeVisible();
-        
-        // 5: Navigate to Manage Users
-        await dashboard.sidebar.navigateToManageUsers();
-
+        await createApiUser(testEmail5);
         const manageUsersPage = new ManageUsersPage(page);
         await manageUsersPage.clearSearchSafely();
-        
-        // 6: Search for the newly created user
         await manageUsersPage.searchForUser(testEmail5);
         
-        // 7-11: Verify Assign Group pop-up displayed, assign group with date, and Save
-        const targetServiceGroup = adminData.userManagement.newUserData.serviceGroup; // "tester"
-        const expiryDate = adminData.userManagement.newUserData.expiryDate as string; 
+        const targetServiceGroup = adminData.userManagement.userProfileOverview.serviceGroups.activeGroup;
+        const expiryDate = adminData.userManagement.userProfileOverview.serviceGroups.activeGroupExpiryDate; 
         
         // Push annotation for test reporting
         test.info().annotations.push({ type: 'testData', description: `Group: ${targetServiceGroup} | Date: ${expiryDate}` });
         
         await manageUsersPage.assignServiceGroupWithDate(testEmail5, targetServiceGroup, expiryDate);
         
-        // 12: Search for the same user again (to ensure table refresh)
+        // Search for the same user again (to ensure table refresh)
         await manageUsersPage.clearSearchSafely();
         await manageUsersPage.searchForUser(testEmail5);
         
-        // 13: Verify that the selected service group and date are assigned to the user
+        // Verify that the selected service group and date are assigned to the user
         await manageUsersPage.verifyAssignedServiceGroupWithDate(testEmail5, targetServiceGroup, expiryDate);
     });
 
     test('Manage Users - Assign Service Group - Displays expired warning when assigning an expired service group', async ({ page }) => {
-        const dashboard = new AdminDashboardLoginPage(page);
-        
-        // 1. Navigate to Add Single User & Create User
-        await dashboard.sidebar.navigateToAddSingleUser();
-        const addUserPage = new AddSingleUserPage(page);
-        const userToCreate = { ...adminData.userManagement.newUserData, email: testEmail6 };
-        delete (userToCreate as any).serviceGroup;
-        await addUserPage.fillRegistrationForm(userToCreate);
-        await addUserPage.submitForm();
-        
-        const toastLocator = page.locator('.swal2-toast, .swal2-popup');
-        await expect(toastLocator).toBeVisible({ timeout: 15000 });
-        await expect(toastLocator).not.toBeVisible();
-        
-        // 2. Navigate to Manage Users
-        await dashboard.sidebar.navigateToManageUsers();
+        await createApiUser(testEmail6);
         const manageUsersPage = new ManageUsersPage(page);
         await manageUsersPage.clearSearchSafely();
-        
-        // 3. Search for user
         await manageUsersPage.searchForUser(testEmail6);
         
-        // 4. Click Assign Group
+        // Click Assign Group
         await manageUsersPage.clickAssignGroup(testEmail6);
         await manageUsersPage.assignGroupModal.waitFor({ state: 'visible', timeout: 5000 });
         
-        // 5. Select "tester" service group
+        // Select "tester" service group
         await manageUsersPage.assignGroupSelect.selectOption({ label: 'tester' });
         
-        // 6. Assert "This service group is already expired!!" message
+        // Assert "This service group is already expired!!" message
         const expiredWarning = manageUsersPage.assignGroupModal.getByText('This service group is already expired!!');
         await expect(expiredWarning).toBeVisible({ timeout: 5000 });
         
@@ -229,29 +172,12 @@ test.describe('User Management - Manage Users', () => {
     });
 
     test('Manage Users - Assign Service Group - Cancel action discards modal and preserves original group', async ({ page }) => {
-        const dashboard = new AdminDashboardLoginPage(page);
-        
-        // 1. Navigate to Add Single User & Create User
-        await dashboard.sidebar.navigateToAddSingleUser();
-        const addUserPage = new AddSingleUserPage(page);
-        const userToCreate = { ...adminData.userManagement.newUserData, email: testEmail7 };
-        delete (userToCreate as any).serviceGroup;
-        await addUserPage.fillRegistrationForm(userToCreate);
-        await addUserPage.submitForm();
-        
-        const toastLocator = page.locator('.swal2-toast, .swal2-popup');
-        await expect(toastLocator).toBeVisible({ timeout: 15000 });
-        await expect(toastLocator).not.toBeVisible();
-        
-        // 2. Navigate to Manage Users
-        await dashboard.sidebar.navigateToManageUsers();
+        await createApiUser(testEmail7);
         const manageUsersPage = new ManageUsersPage(page);
         await manageUsersPage.clearSearchSafely();
-        
-        // 3. Search for user
         await manageUsersPage.searchForUser(testEmail7);
         
-        // 4. Click Assign Group and enter data
+        // Click Assign Group and enter data
         await manageUsersPage.clickAssignGroup(testEmail7);
         await manageUsersPage.assignGroupModal.waitFor({ state: 'visible', timeout: 5000 });
         await manageUsersPage.assignGroupSelect.selectOption({ label: 'tester' });
@@ -264,12 +190,12 @@ test.describe('User Management - Manage Users', () => {
         await manageUsersPage.assignGroupExpiryDateInput.fill(dateString);
         await page.keyboard.press('Enter');
         
-        // 5. Click Cancel Button
+        // Click Cancel Button
         const cancelBtn = manageUsersPage.assignGroupModal.getByRole('button', { name: 'Cancel', exact: true });
         await cancelBtn.click();
         await manageUsersPage.assignGroupModal.waitFor({ state: 'hidden', timeout: 5000 });
         
-        // 6. Refresh page and verify it is not assigned
+        // Refresh page and verify it is not assigned
         await page.reload({ waitUntil: 'domcontentloaded' });
         
         await manageUsersPage.clearSearchSafely();
@@ -372,19 +298,7 @@ test.describe('User Management - Manage Users', () => {
     });
 
     test('Manage Users - Send Notification - Displays only Email channel for user without service group', async ({ page }) => {
-        const dashboard = new AdminDashboardLoginPage(page);
-        await dashboard.sidebar.navigateToAddSingleUser();
-        const addUserPage = new AddSingleUserPage(page);
-        const userToCreate = { ...adminData.userManagement.newUserData, email: testEmail8 };
-        delete (userToCreate as any).serviceGroup;
-        await addUserPage.fillRegistrationForm(userToCreate);
-        await addUserPage.submitForm();
-
-        const toastLocator = page.locator('.swal2-toast, .swal2-popup');
-        await expect(toastLocator).toBeVisible({ timeout: 15000 });
-        await expect(toastLocator).not.toBeVisible();
-
-        await dashboard.sidebar.navigateToManageUsers();
+        await createApiUser(testEmail8);
         const manageUsersPage = new ManageUsersPage(page);
         await manageUsersPage.clearSearchSafely();
         await manageUsersPage.searchForUser(testEmail8);
@@ -399,23 +313,13 @@ test.describe('User Management - Manage Users', () => {
     });
 
     test('Manage Users - Send Notification - Displays multiple notification channels for assigned user', async ({ page }) => {
-        const dashboard = new AdminDashboardLoginPage(page);
-        await dashboard.sidebar.navigateToAddSingleUser();
-        const addUserPage = new AddSingleUserPage(page);
-        const userToCreate = { ...adminData.userManagement.newUserData, email: testEmail9 };
-        await addUserPage.fillRegistrationForm(userToCreate);
-        await addUserPage.submitForm();
-
-        const toastLocator = page.locator('.swal2-toast, .swal2-popup');
-        await expect(toastLocator).toBeVisible({ timeout: 15000 });
-        await expect(toastLocator).not.toBeVisible();
-
-        await dashboard.sidebar.navigateToManageUsers();
+        await createApiUser(testEmail9);
         const manageUsersPage = new ManageUsersPage(page);
         await manageUsersPage.clearSearchSafely();
         await manageUsersPage.searchForUser(testEmail9);
-        await manageUsersPage.assignServiceGroup(testEmail9, userToCreate.serviceGroup as string);
-        await manageUsersPage.verifyAssignedServiceGroup(testEmail9, userToCreate.serviceGroup as string);
+        const targetServiceGroup = adminData.userManagement.userProfileOverview.serviceGroups.activeGroup;
+        await manageUsersPage.assignServiceGroup(testEmail9, targetServiceGroup);
+        await manageUsersPage.verifyAssignedServiceGroup(testEmail9, targetServiceGroup);
         await manageUsersPage.clickSendNotification(testEmail9);
 
         await expect(manageUsersPage.notificationModal).toBeVisible();

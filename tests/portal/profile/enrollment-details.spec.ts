@@ -53,6 +53,7 @@ test.describe('Profile Details - Enrollment Suite', () => {
 
     test.beforeEach(async ({ page, topNavigationBar }) => {
         await page.goto(process.env.PORTAL_URL as string);
+        await topNavigationBar.ensureLoggedIn(3);
         await expect(topNavigationBar.profileDropdown).toBeVisible({ timeout: 15000 });
         await topNavigationBar.openProfileMenu();
         await topNavigationBar.profileMenuProfileLink.click();

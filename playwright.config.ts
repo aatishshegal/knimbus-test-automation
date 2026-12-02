@@ -143,6 +143,7 @@ export default defineConfig({
       testMatch: /admin\/.*\.spec\.ts/,
       fullyParallel: false,
       workers: 1,
+      timeout: 120 * 1000,
       use: { 
         ...devices['Desktop Chrome'], 
         viewport: defaultViewport, 

@@ -183,7 +183,7 @@ export class AddSingleUserPage extends AdminBasePage {
 
         // Submission & Feedback
         this.saveBtn = page.locator('button.btn-primary').filter({ hasText: 'Save' });
-        this.toast = page.locator('.swal2-toast, .swal2-popup');
+        this.toast = page.locator('.Toastify__toast, .toast, .alert, .swal2-toast, .swal2-popup');
     }
 
     async fillRegistrationForm(userData: {

@@ -177,7 +177,7 @@
         "contentGroupDefault": "Select",
         "contentGroupSingleSelection": "1 group selected",
         "serviceGroupDefault": "Select",
-        "activeServiceGroup": "AutoSG_AllFields_1790688434169",
+        "activeServiceGroup": "RA",
         "expiredServiceGroup": "tester"
       }
     },
@@ -681,5 +681,635 @@
         "email": "sg_user_b_1790874766425@yopmail.com"
       }
     }
-  }
+  },
+  "instituteSubscriptions": {
+    "_description": "Where: tests/admin/content/institute-subscriptions.spec.ts | Class: InstituteSubscriptionsPage | Module: Setup > Content > Institute Subscriptions",
+    "expectedUrls": {
+      "instituteSubscriptions": "/content/instituteSubscriptions",
+      "overview": "/userManagement/overview"
+    },
+    "breadcrumb": "Setup  > Content",
+    "pageTitle": "Institute Subscriptions",
+    "subtitle": "Please select packages subscribed by your library. Please contact us in case you cannot find packages/sources subscribed by you.",
+    "saveChangesButtonText": "Save changes",
+    "placeholders": {
+      "searchSources": "Search within sources",
+      "searchPackages": "Search within packages"
+    },
+    "columnHeaders": {
+      "sources": "Sources",
+      "packages": "Packages",
+      "selectedPackages": "Selected Packages"
+    },
+    "tooltips": {
+      "removePackage": "Remove package"
+    },
+    "infoModal": {
+      "title": "Info",
+      "proceedBtn": "Proceed",
+      "cancelBtn": "Cancel"
+    },
+    "progressAlert": {
+      "message": "Content modification is in progress. Please wait!",
+      "progressBanner": "Your eLibrary content modification is already in progress. Please wait!"
+    },
+    "testInputs": {
+      "searchSourceQuery": "ACM",
+      "nonExistentQuery": "xyznonexistentquery9999",
+      "defaultActiveSource": "3G E-Learning",
+      "targetSourceToSelect": "ACM Digital Library (ACM)",
+      "searchPackageQuery": "Conferences",
+      "nonExistentPackageQuery": "xyznonexistentpkg9999"
+    }
+  },
+  "offCampusAccess": {
+    "_description": "Where: tests/admin/content/off-campus-access.spec.ts | Class: OffCampusAccessPage | Module: Setup > Content > Off-Campus Access (OCA)",
+    "expectedUrls": {
+      "offCampusAccess": "/content/offCampusAccess",
+      "overview": "/userManagement/overview"
+    },
+    "breadcrumb": "Setup  > Content",
+    "pageTitle": "Off-Campus Access (OCA)",
+    "accordions": {
+      "manageOcaResources": "MANAGE OCA RESOURCES",
+      "manageOcaResourceCategories": "MANAGE OCA RESOURCE CATEGORIES"
+    },
+    "guidance": {
+      "ipPrefix": "Dedicated IP for Off-Campus Access to be registered with Publishers:",
+      "newResourceText": "To activate any New OCA resource",
+      "existingResourceText": "To activate any Existing OCA resource",
+      "contactUsText": "If you are not able to find any resource or for any queries related to OCA please contact us.",
+      "userManagementNote": "Note: Service groups and user access can be managed in the User Management."
+    },
+    "resourcesTable": {
+      "headers": {
+        "resourceNamePrefix": "RESOURCE NAME",
+        "assignedServiceGroups": "ASSIGNED SERVICE GROUPS",
+        "actions": "ACTIONS"
+      },
+      "tooltips": {
+        "actions": "Use actions to disable or enable a resource"
+      }
+    },
+    "search": {
+      "placeholder": "Find resources",
+      "validQuery": "ACM",
+      "nonExistentQuery": "xyznonexistent999",
+      "emptyStateText": "No results found"
+    },
+    "statusFilter": {
+      "defaultLabel": "Status: All",
+      "all": "All",
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "assignGroupModal": {
+      "title": "Assign group",
+      "resourceNamePrefix": "Resource Name:",
+      "searchPlaceholder": "Find group",
+      "testSearchGroup": "RA",
+      "updateBtn": "Update",
+      "cancelBtn": "Cancel"
+    },
+    "disableAlertModal": {
+      "title": "Alert",
+      "prompt": "Do you want to disable remote access?",
+      "confirmBtn": "Yes, Disable",
+      "cancelBtn": "Cancel",
+      "updatingText": "Updating"
+    },
+    "categories": {
+      "headerTitle": "MANAGE OCA RESOURCE CATEGORIES",
+      "headerSubtitle": "Create and organize resources into categories",
+      "createBtnText": "Create category",
+      "searchPlaceholder": "Find category",
+      "headers": {
+        "categoryNamePrefix": "Category Name",
+        "associatedResources": "Associated Resources",
+        "actions": "Actions"
+      },
+      "emptyStateText": "No results found",
+      "createModal": {
+        "title": "Create category",
+        "namePlaceholder": "Category Name",
+        "nameLabel": "Category Name",
+        "searchPlaceholder": "Find resources",
+        "selectionPrefix": "Selected:",
+        "createBtn": "Create",
+        "cancelBtn": "Cancel",
+        "duplicateError": "Duplicate Category Name",
+        "requiredError": "This is a required field",
+        "minCharError": "Atleast 2 characters required",
+        "htmlTagError": "Only plain text is allowed. Please remove any unsupported characters like code, script or encoding symbols.",
+        "spacesError": "Leading or trailing spaces not allowed",
+        "maxNameLength": "50"
+      },
+      "editModal": {
+        "title": "Edit category",
+        "updateBtn": "Update",
+        "cancelBtn": "Cancel"
+      },
+      "deleteModal": {
+        "title": "Alert",
+        "prompt": "Are you sure you want to delete this category?",
+        "confirmBtn": "Yes, Delete",
+        "cancelBtn": "Cancel"
+      },
+      "testData": {
+        "categoryName1": "Auto Engineering Resources",
+        "categoryName2": "Auto Science Resources",
+        "categoryNameEdited": "Auto Engineering & Tech Resources",
+        "testResourceQuery": "ACM",
+        "nonExistentCategoryQuery": "xyznonexistentcat999",
+        "singleCharInput": "A",
+        "htmlTagInput": "<script>test</script>",
+        "spacedInput": "  Test Category  "
+      }
+    }
+  },
+  "usefulLinks": {
+    "breadcrumb": "Setup  > Content",
+      "pageTitle": "Useful Links",
+      "expectedUrls": {
+        "usefulLinks": "/content/usefulLinks"
+      },
+      "actionCards": {
+        "addLinkTitle": "Add a useful link",
+        "addLinkDesc": "It can be any important/useful link or just something for quick access. Useful links will be opened in a new tab.",
+        "uploadDocTitle": "Upload a document or video",
+        "uploadDocDesc": "Any document or video such as a schedule, useful notes, important notice etc. (Supported formats - doc, docx, txt, rtf, pdf, ppt, pptx, avi, mp4, mov, wmv, mpeg)"
+      },
+      "noticeCallout": {
+        "text": "Note: Changes to the data in Useful Links/Documents/Videos content — whether additions or deletions — may take some time to appear. For the most up-to-date information, please click Refresh.",
+        "refreshBtn": "Refresh"
+      },
+      "table": {
+        "resultsTextPrefix": "Showing",
+        "resultsTextSuffix": "results",
+        "headers": {
+          "title": "Title",
+          "type": "Type",
+          "actions": "Actions"
+        },
+        "tooltips": {
+          "actions": "Use action to Edit and Delete a Useful Link"
+        },
+        "types": {
+          "link": "Link",
+          "docVideo": "Document/Video"
+        }
+      },
+      "search": {
+        "placeholder": "Find useful link",
+        "validKeyword": "Alpha",
+        "nonExistentKeyword": "xyznonexistentlink999",
+        "emptyStateText": "No results found"
+      },
+      "addLinkModal": {
+        "title": "Add a useful link",
+        "urlLabel": "Web url",
+        "titleLabel": "Title",
+        "descLabel": "Description (Maximum 200 characters)",
+        "descMaxLength": "200",
+        "coverImageHeading": "Choose a cover image",
+        "customImageLabel": "Upload a custom image",
+        "customImageAccept": ".jpg, .jpeg, .png, image/jpeg, image/png",
+        "saveBtn": "Save",
+        "cancelBtn": "Cancel",
+        "requiredUrlError": "Web url is required",
+        "invalidUrlError": "Enter a valid url",
+        "duplicateUrlError": "You have already added this URL.",
+        "testValidUrl": "https://www.google.com",
+        "invalidUrlInput": "invalid-url"
+      },
+      "uploadDocModal": {
+        "title": "Upload a document or video",
+        "dragDropInstruction": "Choose a file or drag & drop it here",
+        "sizeLimit": "Maximum upload size of 100MBs",
+        "formatInfo": "Supported formats: doc, docx, txt, rtf, pdf, ppt, pptx, avi, mp4, mov, wmv, mpeg",
+        "browseFileBtn": "Browse File",
+        "supportedFileFormats": ".doc,.docx,.txt,.rtf,.pdf,.ppt,.pptx,.avi,.mp4,.mov,.wmv,.mpeg",
+        "titleLabel": "Title",
+        "requiredTitleError": "Title is required",
+        "plainTextError": "Only plain text is allowed. Please remove any unsupported characters like code, script or encoding symbols.",
+        "spacesError": "Leading or trailing spaces not allowed",
+        "unsupportedFileError": "Invalid file format. Only DOC, DOCX, TXT, RTF, PDF, PPT, PPTX, AVI, MP4, MOV, WMV, MPEG, JPG, JPEG, PNG Files are allowed.",
+        "descLabel": "Description (Maximum 200 characters)",
+        "descMaxLength": "200",
+        "coverImageHeading": "Choose a cover image",
+        "uploadBtn": "Upload",
+        "cancelBtn": "Cancel"
+      },
+      "editModal": {
+        "title": "Edit details",
+        "urlLabel": "Web url",
+        "titleLabel": "Title",
+        "descLabel": "Description (Maximum 200 characters)",
+        "descMaxLength": "200",
+        "saveBtn": "Save",
+        "cancelBtn": "Cancel"
+      },
+      "deleteModal": {
+        "title": "Alert",
+        "prompt": "Are you sure you want to delete?",
+        "confirmBtn": "Yes, Delete",
+        "cancelBtn": "Cancel"
+      },
+      "testData": {
+        "singleCharTitle": "A",
+        "htmlTitle": "<h1>Test</h1>",
+        "spacedTitle": "   Spaced Title   ",
+        "testLinkTitle": "Auto Test Useful Link",
+        "testDocTitle": "Auto Test Document",
+        "testDesc": "Automation test description for useful links",
+        "googleUrl": "https://www.google.com/",
+        "googleTitle": "Google Search Engine Useful Link",
+        "googleDesc": "Google Search Engine useful web link for Knimbus automation testing",
+        "sampleDocTxtPath": "tests/test-data/files/sample-doc.txt",
+        "docTxtTitle": "Sample Automation Documentation",
+        "docTxtDesc": "Sample automation documentation upload description",
+        "sampleImageFileName": "sample-cover.png",
+        "sampleDocFileName": "sample-doc.pdf",
+        "sampleUnsupportedFileName": "unsupported-file.xyz",
+        "sampleImagePath": "tests/test-data/files/dummy.png",
+        "unsupportedFileContent": "unsupported file format test content"
+      }
+    },
+    "librarySettings": {
+      "_description": "Where: src/pages/admin/setup/LibrarySettingsPage.ts, tests/admin/setup/library-settings.spec.ts | Class: LibrarySettingsPage | Tests: Library Settings Setup suite",
+      "pageHeader": {
+        "section": "Setup",
+        "title": "Library Settings"
+      },
+      "expectedUrls": {
+        "librarySettings": "/librarySettings"
+      },
+      "accordions": {
+        "searchResultLabels": {
+          "title": "SEARCH RESULT LABELS",
+          "subtitle": "Rename the filter items on the Search Results Page and Detail Page"
+        },
+        "sectionFilterLabels": {
+          "title": "SECTION FILTER LABELS",
+          "subtitle": "Rename or enable/disable the Section Filter items"
+        },
+        "researchPlus": {
+          "title": "RESEARCH+",
+          "subtitle": "Select the default resources for Federated Search"
+        }
+      },
+      "searchResultLabels": {
+        "tableHeaders": [
+          "DEFAULT NAME",
+          "DISPLAY NAME",
+          ""
+        ],
+        "defaultItems": [
+          "Access Type",
+          "SJR Rank",
+          "Author",
+          "Publication",
+          "Publication Year",
+          "Knimbus Collection",
+          "Original Source",
+          "Course Duration",
+          "Description"
+        ],
+        "validationMessages": {
+          "required": "Filter Label is required.",
+          "minLength": "Atleast 2 characters required",
+          "spaces": "Leading or trailing spaces not allowed",
+          "plainText": "Only plain text is allowed. Please remove any unsupported characters like code, script or encoding symbols."
+        },
+        "maxLength": "50",
+        "successToast": "Changes saved successfully !"
+      },
+      "sectionFilterLabels": {
+        "tableHeaders": [
+          "DEFAULT NAME",
+          "DISPLAY NAME",
+          "VISIBILITY"
+        ],
+        "defaultItems": [
+          "Section",
+          "Repository",
+          "Subject",
+          "Content Type",
+          "Source",
+          "Publication Year",
+          "Publication",
+          "Year",
+          "Unit",
+          "State",
+          "Classes",
+          "Semester",
+          "Region",
+          "Category",
+          "Department",
+          "Course",
+          "Company",
+          "Chapter",
+          "Book",
+          "Author"
+        ],
+        "validationMessages": {
+          "required": "Filter Label is required.",
+          "spaces": "Leading or trailing spaces not allowed",
+          "plainText": "Only plain text is allowed. Please remove any unsupported characters like code, script or encoding symbols."
+        },
+        "maxLength": "50",
+        "successToast": "Filter Item updated successfully"
+      },
+      "researchPlus": {
+        "title": "RESEARCH+",
+        "subtitle": "Select the default resources for Federated Search",
+        "notice": "Users will still have an option of selecting a single, multiple or all resources instead of just the default ones set here.",
+        "leftBoxHeader": "All Resources (available in eLibrary)",
+        "rightBoxHeaderPrefix": "Selected Default Resources",
+        "searchPlaceholder": "Search within resources",
+        "maxResourcesLimit": 20,
+        "counterPattern": "Selected Default Resources \\(\\d+ of 20\\)",
+        "confirmModal": {
+          "title": "Confirm",
+          "prompt": "Are you sure you want to save the selected resource(s) ?",
+          "saveBtn": "Save",
+          "cancelBtn": "Cancel"
+        },
+        "successToast": "Resource(s) saved successfully !",
+        "testData": {
+          "nonExistentQuery": "NonExistentResourceQueryXYZ12345"
+        }
+      },
+      "testInputs": {
+        "empty": "",
+        "singleChar": "A",
+        "whitespace": "  Spaced Label  ",
+        "htmlTag": "<script>alert('xss')</script>",
+        "maxLength50": "FiftyCharactersLongStringForValidationTesting12345",
+        "over50Chars": "FiftyCharactersLongStringForValidationTesting1234567890ExtraLongText",
+        "editedSearchSuffix": " Updated",
+        "editedSectionSuffix": " Updated"
+      }
+    },
+    "sectionsManagement": {
+      "breadcrumb": "Setup > Content",
+      "pageTitle": "Sections",
+      "expectedUrls": {
+        "dashboard": "/dashboard",
+        "sections": "/content/sections"
+      },
+      "header": {
+        "createSectionBtn": "Create section"
+      },
+      "guidanceCallout": {
+        "mainInstruction": "Create or manage curated sections to help your users find categorized content easily. Click 'Activate' or 'Edit' on any section to find all the ways you can curate and/or upload various resources.",
+        "curriculaSupport": "Curricula Support: Upload and group 'Past Question Papers' for easy student access.",
+        "beyondText": "Go Beyond Text: Upload and feature multimedia, videos, and local resources.",
+        "searchAndAdd": "Search & Add: Add content from the eLibrary's subscriptions or collections.",
+        "institutionalRepository": "Institutional Repository (IR): Upload original documents, institutional reports, and multimedia files to showcase your organization's unique knowledge.",
+        "secureContent": "Secure Your Content: Protect sensitive PDFs with View-Only access at the Organization or Section level. To disable downloads, please contact us.",
+        "reorderTip": "Tip:Drag and drop to change the sequence of sections."
+      },
+      "capacity": {
+        "maxLimit": 500,
+        "counterPattern": "^\\d+\\/500$"
+      },
+      "cardsGrid": {
+        "expectedActiveCardsCount": 12,
+        "sectionNameInput": {
+          "nameAttr": "sectionName",
+          "maxLength": 151
+        },
+        "thumbnail": {
+          "alt": "Section thumbnail"
+        },
+        "buttons": {
+          "editTitle": "Edit section",
+          "editText": "Edit",
+          "deleteTitle": "Delete section"
+        },
+        "createCard": {
+          "title": "Create your own section",
+          "createBtnText": "Create"
+        }
+      },
+      "createModal": {
+        "title": "Create section",
+        "icon": "/librarian/static/media/create-section.d96193512596c5896390.gif",
+        "fields": {
+          "sectionName": {
+            "label": "Section Name",
+            "name": "sectionName",
+            "maxLength": 151
+          },
+          "primaryField": {
+            "label": "Primary Field",
+            "name": "primaryField",
+            "defaultOption": "Select",
+            "options": [
+              "Book",
+              "Chapter",
+              "Source",
+              "Course",
+              "Unit",
+              "Year",
+              "Department",
+              "State",
+              "Category",
+              "Region",
+              "Semester",
+              "Classes"
+            ]
+          },
+          "sectionDesc": {
+            "label": "Section Description",
+            "name": "sectionDesc",
+            "maxLength": 2001
+          }
+        },
+        "buttons": {
+          "create": "Create",
+          "cancel": "Cancel"
+        },
+        "validationMessages": {
+          "requiredSectionName": "Section Name is required.",
+          "duplicateSectionName": "Entered Section name already exist."
+        },
+        "testData": {
+          "duplicateName": "Question Paper",
+          "boundary151": "151CharactersLongStringForValidationTesting123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901",
+          "over151": "151CharactersLongStringForValidationTesting123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901ExtraText"
+        }
+      },
+      "deleteModal": {
+        "title": "Alert!",
+        "prompt": "Are you sure you want to delete this section?",
+        "confirmBtn": "Yes, Delete",
+        "cancelBtn": "Cancel"
+      },
+      "lifecycleTestData": {
+        "sectionNamePrefix": "Auto_Sec_",
+        "primaryField": "Book",
+        "description": "Automated lifecycle test section description"
+      },
+      "inlineRename": {
+        "actionButtons": {
+          "checkButtonClass": "btn-success",
+          "crossButtonClass": "btn-outline-danger"
+        },
+        "validationMessages": {
+          "sameNameAsBefore": "Entered section name must be different from the previous one.",
+          "duplicateName": "Entered section name already exist.",
+          "requiredName": "Section Name is required."
+        },
+        "confirmationModal": {
+          "title": "Confirmation!",
+          "prompt": "Are you sure you want to change section name?",
+          "confirmBtn": "Yes, Change",
+          "cancelBtn": "Cancel"
+        },
+        "testData": {
+          "temporaryText": "Temp_Rename_Val",
+          "renamePrefix": "Auto_Renamed_"
+        }
+      }
+    },
+    "sectionDetail": {
+      "breadcrumb": "Sections > Edit section",
+      "backButtonTitle": "Go to sections",
+      "expectedUrlSubstring": "/content/sectionDetail",
+      "accordions": {
+        "basicDetails": {
+          "title": "Basic details",
+          "subtitle": "Manage the Section Name, Thumbnail Image, and Description"
+        },
+        "sectionAccess": {
+          "title": "Section access",
+          "subtitle": "Manage who can access this section (Users or Groups)"
+        },
+        "sectionContent": {
+          "title": "Section content",
+          "subtitle": "Add or update section content using methods such as Web Suggestions, IR Upload, or Document Upload"
+        }
+      },
+      "basicDetails": {
+        "fields": {
+          "sectionName": {
+            "name": "sectionName",
+            "maxLength": 151
+          },
+          "primaryField": {
+            "name": "primaryField",
+            "options": [
+              "Book",
+              "Chapter",
+              "Source",
+              "Course",
+              "Unit",
+              "Year",
+              "Department",
+              "State",
+              "Category",
+              "Region",
+              "Semester",
+              "Classes"
+            ]
+          },
+          "sectionDesc": {
+            "name": "sectionDesc",
+            "maxLength": 2001
+          }
+        },
+        "buttons": {
+          "editThumbnail": "Edit thumbnail",
+          "saveChanges": "Save changes"
+        },
+        "validationMessages": {
+          "requiredSectionName": "Section Name is required.",
+          "duplicateSectionName": "Entered Section name already exist."
+        },
+        "thumbnailModal": {
+          "title": "Edit thumbnail",
+          "formatGuidance": "JPG, JPEG, PNG formats, up to 1MB",
+          "imageFilename": "sectionLogo.jpg",
+          "browseButtonText": "Browse File",
+          "acceptedExtensions": ".jpg, .jpeg, .png, image/jpeg, image/png",
+          "uploadBtnText": "Upload",
+          "cancelBtnText": "Cancel",
+          "validationMessages": {
+            "invalidFormat": "Invalid file format. Only JPG, JPEG, PNG Images are allowed.",
+            "maxSizeExceeded": "File size exceeded the 1MB maximum limit!"
+          },
+          "successMessage": "Section Logo updated successfully",
+          "testFiles": {
+            "validImage": "tests/test-data/files/dummy.png",
+            "invalidFormat": "tests/test-data/files/sample-doc.txt",
+            "largeFile": "tests/test-data/files/large-dummy.jpg"
+          }
+        },
+        "testData": {
+          "duplicateName": "Research Paper",
+          "boundary151": "151CharactersLongStringForValidationTesting123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901",
+          "tempEditSuffix": "_Edited"
+        }
+      },
+      "sectionAccess": {
+        "accessType": {
+          "label": "Section access",
+          "options": [
+            "Unrestricted (All Users)",
+            "Content Group-based"
+          ],
+          "values": {
+            "allUser": "allUser",
+            "selectedUser": "selectedUser"
+          }
+        },
+        "unrestrictedAlert": {
+          "title": "Alert",
+          "message": "Are you sure you want to provide Unrestricted Access to all the users?",
+          "confirmBtnText": "Yes",
+          "cancelBtnText": "Cancel"
+        },
+        "createGroupModal": {
+          "title": "Create group",
+          "fields": {
+            "groupName": {
+              "name": "groupName",
+              "placeholder": "Enter group name",
+              "label": "Group name"
+            },
+            "description": {
+              "name": "description",
+              "label": "Group description (Max. 200 characters)",
+              "maxLength": 200
+            }
+          },
+          "buttons": {
+            "save": "Save",
+            "cancel": "Cancel"
+          },
+          "validationMessages": {
+            "requiredGroupName": "Group name is required",
+            "duplicateGroupAlert": "Group name already exists. Please enter a different group name."
+          },
+          "testData": {
+            "existingGroupName": "CG Science",
+            "newGroupPrefix": "Auto_SecCG_",
+            "sampleDescription": "Automated group description for section access testing",
+            "boundary200": "ThisIsA200CharactersLongDescriptionStringForTestingTheBoundaryLimitOfGroupDescriptionField12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+          },
+          "successMessage": "Group created successfully"
+        },
+        "buttons": {
+          "createGroup": "Create group",
+          "saveChanges": "Save changes",
+          "clearAll": "Clear all"
+        },
+        "groupList": {
+          "heading": "Select from content group(s) below:"
+        },
+        "successMessage": "Group(s) associated with section successfully!"
+      }
+    }
 }

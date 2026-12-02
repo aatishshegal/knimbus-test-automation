@@ -61,19 +61,11 @@ test.describe('User Management - Manage Users Filters', () => {
 
         test.info().annotations.push({ type: 'testData', description: `Service Group: ${targetGroup}` });
 
-        // Precondition: Create a user assigned to the target service group
-        await dashboard.sidebar.navigateToAddSingleUser();
-        const addUserPage = new AddSingleUserPage(page);
-        const userToCreate = { ...adminData.userManagement.newUserData, email: serviceGroupEmail };
-        await addUserPage.fillRegistrationForm(userToCreate);
-        await addUserPage.submitForm();
-
-        const toastLocator = page.locator('.swal2-toast, .swal2-popup');
-        await expect(toastLocator).toBeVisible({ timeout: 15000 });
-        await expect(toastLocator).not.toBeVisible();
-
-        // Navigate to Manage Users and assign service group
-        await dashboard.sidebar.navigateToManageUsers();
+        // Precondition: Create a user via API
+        const adminApi = new AdminApiService();
+        await adminApi.initFromState('.auth/admin.json');
+        await adminApi.addSingleUser(adminData.userManagement.newUserData.userName, serviceGroupEmail);
+        await adminApi.close();
         await manageUsersPage.clearSearchSafely();
         await manageUsersPage.searchForUser(serviceGroupEmail);
         await manageUsersPage.assignServiceGroup(serviceGroupEmail, targetGroup);
