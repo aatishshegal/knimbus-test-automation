@@ -16,11 +16,11 @@
     "Quick Links"
   ],
   "sectionWidgetExpectedCards": [
-    "Pharmacy",
+    "Mix Content",
+    "eBook Repository",
     "Cybersecurity",
-    "IR data add",
-    "profile Section",
-    "Library Holding Prompt"
+    "Pharmacy",
+    "IR data add"
   ],
   "sourceWidgetExpectedCards": [
     "Knimbus Open ebooks",
@@ -56,10 +56,10 @@
     "Machine Learning with Python: from Linear Models to Deep Learning"
   ],
   "usefulLinksExpectedCards": [
-    "Link image AI Photo Editor",
     "Google DeepMind",
     "DeepLearning.AI: Start or Advance Your Career in AI",
     "INDIAai | Pillars",
-    "DeepAI"
+    "DeepAI",
+    "MIT Technology Review – AI Section"
   ]
 }

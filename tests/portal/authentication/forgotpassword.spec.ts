@@ -65,23 +65,15 @@ test.describe('Forgot Password Flow', () => {
         const yopmailPage = new YopmailPage(page);
         const resetUrl = await yopmailPage.getResetLink(standardUser.email);
 
-        // Loop through valid boundary passwords
-        for (const { password, description } of testData.validBoundaryPasswords) {
-            await test.step(`Testing valid password: ${description}`, async () => {
-                await page.goto(resetUrl);
-                await expect(resetPasswordPage.heading).toBeVisible();
-                await resetPasswordPage.setNewPassword(password, password);
-                // Note: In actual app, clicking continue will consume the token.
-                // We'll test just the first one successfully, or assert it doesn't show errors before submission.
-                await expect(resetPasswordPage.passwordLengthError).toBeHidden();
-
-                // Break after the first to avoid token consumption issues, or just assert UI state
-                // For a true E2E, we would submit one and verify login, but since this test is for boundary values,
-                // we mainly check that the continue button is enabled and no error is shown.
-                await expect(resetPasswordPage.continueButton).toBeEnabled();
-            });
-            break; // Only test one submission per token
-        }
+        // Test the first valid boundary password (token is single-use upon submission)
+        const { password, description } = testData.validBoundaryPasswords[0];
+        await test.step(`Testing valid password: ${description}`, async () => {
+            await page.goto(resetUrl);
+            await expect(resetPasswordPage.heading).toBeVisible();
+            await resetPasswordPage.setNewPassword(password, password);
+            await expect(resetPasswordPage.passwordLengthError).toBeHidden();
+            await expect(resetPasswordPage.continueButton).toBeEnabled();
+        });
     });
 
     test('TC_ForgotPassword_007 - Verify passwords below minimum and above 30 characters are rejected', async ({ page, forgotPasswordPage, resetPasswordPage, standardUser }) => {

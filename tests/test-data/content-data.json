@@ -1,0 +1,68 @@
+{
+  "viewports": {
+    "desktop": { "width": 1920, "height": 1080 },
+    "responsive": [
+      { "width": 375, "height": 812, "name": "portrait" },
+      { "width": 812, "height": 375, "name": "landscape" },
+      { "width": 768, "height": 1024, "name": "landscape_md" },
+      { "width": 1920, "height": 1080, "name": "landscape_lg" }
+    ]
+  },
+  "expectedDescription": "Browse every format — journals, books, proceedings, and more.",
+  "expectedDescriptionStandard": "Standard card view of all available content formats.",
+  "expectedDescriptionStyle1": "Alternative layout for browsing journals, books, and multimedia.",
+  "expectedDescriptionStyle2": "Second layout variant for exploring content formats.",
+  "expectedDescriptionCards": "Card-based browse across all subscribed content formats.",
+  "expectedDescriptionSelected": "Focused view of designated content format categories.",
+  "searchQuery": "Journal",
+  "invalidSearchQuery": "NON_EXISTENT_CONTENT_XYZ_999",
+  "resetQuery": "Journal",
+  "widgets": {
+    "allContentTypes": {
+      "heading": "All Content Types",
+      "containerSelector": ".widgetListNameWithImageStyle1Card ul li",
+      "titleSelector": ".widgetNwlStyle1CardTitle",
+      "badgeSelector": "span.css-xmhyag"
+    },
+    "contentTypesStandard": {
+      "heading": "Content Types — Standard",
+      "containerSelector": ".widgetListNameWithImageStyle1Card ul li",
+      "titleSelector": ".widgetNwlStyle1CardTitle",
+      "badgeSelector": "span.css-xmhyag",
+      "targetCard": "Journal"
+    },
+    "contentTypesStyle1": {
+      "heading": "Content Types — Style 1",
+      "containerSelector": ".widgetListNameWithImageStyle1Card ul li, div",
+      "listContainerSelector": "ul li, div",
+      "titleSelector": ".widgetNwlStyle1CardTitle, span",
+      "badgeSelector": "span",
+      "targetCard": "Course Material"
+    },
+    "contentTypesStyle2": {
+      "heading": "Content Types — Style 2",
+      "containerSelector": "div, ul li",
+      "listSelector": "ul li",
+      "titleSelector": "span, div",
+      "badgeSelector": "span",
+      "targetCard": "Presentation",
+      "positiveQuery": "Journal",
+      "negativeQuery": "NON_EXISTENT_FORMAT_999"
+    },
+    "contentTypesCards": {
+      "heading": "Content Types — Cards",
+      "containerSelector": "div, ul li",
+      "titleSelector": "span, div",
+      "targetCard": "Magazine"
+    },
+    "selectedContentTypes": {
+      "heading": "Selected Content Types",
+      "containerSelector": "div, ul li",
+      "titleSelector": "span, div",
+      "targetCard": "Video"
+    }
+  },
+  "contentResults": {
+    "targetContentType": "Case Study"
+  }
+}

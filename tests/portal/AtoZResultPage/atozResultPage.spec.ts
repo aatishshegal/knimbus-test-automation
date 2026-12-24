@@ -5,7 +5,7 @@ import { PortalLoginPage } from '../../../src/pages/portal/PortalLoginPage';
 import { AdminApiService } from '../../../src/api/AdminApiService';
 import atozPageData from '../../test-data/atozPageData.json';
 
-test.describe.serial('Portal A-Z Result Page - Comprehensive Functional & UI Validation', () => {
+test.describe('Portal A-Z Result Page - Comprehensive Functional & UI Validation', () => {
     let sharedPage: Page;
     let atozResultPage: AtoZResultPage;
 
@@ -34,7 +34,6 @@ test.describe.serial('Portal A-Z Result Page - Comprehensive Functional & UI Val
         );
         await sharedPage.waitForURL(url => !url.href.includes('/login'), { timeout: 20000 }).catch(() => {});
         await sharedPage.waitForLoadState('domcontentloaded');
-        await atozResultPage.goto();
     });
 
     test.beforeEach(async () => {
@@ -97,11 +96,12 @@ test.describe.serial('Portal A-Z Result Page - Comprehensive Functional & UI Val
     // ============================================================
 
     test('TC_AtoZ_008 - Should search within results with a valid query @regression', async () => {
-        await atozResultPage.searchWithinResults(atozPageData.searchWithinValidQuery);
-        await atozResultPage.verifyResultsDisplayed();
+        await atozResultPage.verifySearchWithinValidFlow(atozPageData.searchWithinValidQuery);
     });
 
     test('TC_AtoZ_009 - Should clear search within results and restore full catalog @regression', async () => {
+        await atozResultPage.searchWithinResults(atozPageData.searchWithinValidQuery);
+        await atozResultPage.verifyResultsDisplayed();
         await atozResultPage.clearSearchWithin();
         await atozResultPage.verifyResultsDisplayed();
     });
@@ -156,5 +156,75 @@ test.describe.serial('Portal A-Z Result Page - Comprehensive Functional & UI Val
         await atozResultPage.expandFilterFacet(atozPageData.sampleFacetToExpand);
         await atozResultPage.selectFirstFacetOption(atozPageData.sampleFacetToExpand);
         await atozResultPage.clearAllFilters();
+    });
+
+    // ============================================================
+    // 10. FILTER RESULT & SEARCH WITHIN (VALID & NEGATIVE)
+    // ============================================================
+
+    test('TC_AtoZ_017 - Should show no results found for non-existent query in search within results @regression', async () => {
+        await atozResultPage.verifySearchWithinNoResultsFlow(atozPageData.searchWithinInvalidQuery);
+    });
+
+    test('TC_AtoZ_018 - Should show no results found for special-character query in search within results @regression', async () => {
+        await atozResultPage.verifySearchWithinNoResultsFlow(atozPageData.searchWithinInvalidSpecialQuery);
+    });
+
+    test('TC_AtoZ_019 - Should apply sidebar facet filter and search within filtered results with valid keyword @regression', async () => {
+        await atozResultPage.verifyFilteredSearchWithinValid(atozPageData.sampleFacetToExpand);
+    });
+
+    test('TC_AtoZ_020 - Should apply sidebar facet filter and show no results for non-matching search within query @regression', async () => {
+        await atozResultPage.verifyFilteredSearchWithinNegative(
+            atozPageData.sampleFacetToExpand,
+            atozPageData.searchWithinInvalidQuery
+        );
+    });
+
+    test('TC_AtoZ_021 - Should filter by alphabet letter and show no results for non-matching search within query @regression', async () => {
+        await atozResultPage.verifyAlphabetFilteredSearchWithinNegative(
+            atozPageData.sampleFilterLetter,
+            atozPageData.searchWithinInvalidQuery
+        );
+    });
+
+    // ============================================================
+    // 11. ADDITIONAL NEGATIVE & EDGE-CASE SCENARIOS
+    // ============================================================
+
+    test('TC_AtoZ_022 - Should ignore empty search within results and keep catalog intact @regression', async () => {
+        await atozResultPage.verifyEmptySearchIgnored();
+    });
+
+    test('TC_AtoZ_023 - Should safely handle HTML/script-like input in search within results and show no results @regression', async () => {
+        await atozResultPage.verifySearchWithinNoResultsFlow(atozPageData.searchWithinXssQuery);
+    });
+
+    test('TC_AtoZ_024 - Should safely handle SQL-like injection input in search within results and show no results @regression', async () => {
+        await atozResultPage.verifySearchWithinNoResultsFlow(atozPageData.searchWithinSqlQuery);
+    });
+
+    test('TC_AtoZ_025 - Should handle excessively long non-matching query in search within results without crashing @regression', async () => {
+        await atozResultPage.verifySearchWithinNoResultsFlow(atozPageData.searchWithinLongInvalidQuery);
+    });
+
+    test('TC_AtoZ_026 - Should show no results for non-matching search within Multimedia tab @regression', async () => {
+        await atozResultPage.verifyMultimediaSearchWithinNegative(atozPageData.searchWithinInvalidQuery);
+    });
+
+    test('TC_AtoZ_027 - Should restore catalog results when removing an individual negative search filter tag @regression', async () => {
+        await atozResultPage.verifyRemoveIndividualFilterRestoresCatalog(atozPageData.searchWithinInvalidQuery);
+    });
+
+    test('TC_AtoZ_028 - Should show no results when combining alphabet filter, facet filter, and non-matching search query @regression', async () => {
+        await atozResultPage.verifyCombinedAlphabetFacetAndNegativeSearch(
+            atozPageData.sampleFilterLetter,
+            atozPageData.sampleFacetToExpand,
+            atozPageData.searchWithinInvalidQuery
+        );
+    });
+
+    test('TC_AtoZ_029 - Should preserve empty search state when collapsing and expanding the filter sidebar @regression', async () => {
+        await atozResultPage.verifyNegativeSearchPersistsAcrossSidebarToggle(atozPageData.searchWithinInvalidQuery);
     });
 });

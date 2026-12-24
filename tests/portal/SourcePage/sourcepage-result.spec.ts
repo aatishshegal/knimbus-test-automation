@@ -58,16 +58,16 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
         await sourcePage.verifySourcePageLoaded();
     });
 
+    const assertWidgetVisible = async (widgetName: string) => {
+        const heading = sharedPage.getByText(widgetName, { exact: true }).first();
+        await expect(heading, `Widget "${widgetName}" was not found on the Source page`).toBeVisible({ timeout: 5000 });
+    };
+
     for (const [index, widgetName] of ALL_WIDGETS.entries()) {
         const baseId = String(index + 2).padStart(3, '0');
 
         test(`TC_SourcePage_${baseId}_1 - ${widgetName} - Base visibility & valid cards @regression`, async () => {
-            // Check if widget is present in DOM before failing (some environments might disable a widget)
-            const heading = sharedPage.getByText(widgetName, { exact: true }).first();
-            if (!(await heading.isVisible())) {
-                console.log(`Widget "${widgetName}" is not visible in this environment, skipping...`);
-                test.skip();
-            }
+            await assertWidgetVisible(widgetName);
 
             await sourcePage.verifyWidget(widgetName);
 
@@ -94,8 +94,7 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
         });
 
         test(`TC_SourcePage_${baseId}_2 - ${widgetName} - Search functionality @regression`, async () => {
-            const heading = sharedPage.getByText(widgetName, { exact: true }).first();
-            if (!(await heading.isVisible())) test.skip();
+            await assertWidgetVisible(widgetName);
 
             const container = sourcePage.getWidgetContainer(widgetName);
             const searchInput = container.locator('input[type="text"], input[placeholder*="Search"], input[placeholder*="search"]').first();
@@ -133,8 +132,7 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
         });
 
         test(`TC_SourcePage_${baseId}_3 - ${widgetName} - View All functionality @regression`, async () => {
-            const heading = sharedPage.getByText(widgetName, { exact: true }).first();
-            if (!(await heading.isVisible())) test.skip();
+            await assertWidgetVisible(widgetName);
 
             const container = sourcePage.getWidgetContainer(widgetName);
             const viewAllLinks = container.locator('a.viewAll, a[title="View All"], a:has-text("View All"), a:has-text("VIEW ALL")');
@@ -182,8 +180,7 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
         });
 
         test(`TC_SourcePage_${baseId}_4 - ${widgetName} - Tabs & Toggle Functionality @regression`, async () => {
-            const heading = sharedPage.getByText(widgetName, { exact: true }).first();
-            if (!(await heading.isVisible())) test.skip();
+            await assertWidgetVisible(widgetName);
 
             const container = sourcePage.getWidgetContainer(widgetName);
             const tabs = container.locator('.btn-grp-widget-tabs, .nav-tabs a, [role="tab"]');
@@ -229,11 +226,10 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
         });
 
         test(`TC_SourcePage_${baseId}_5 - ${widgetName} - Card Click & Navigation @regression`, async () => {
-            const heading = sharedPage.getByText(widgetName, { exact: true }).first();
-            if (!(await heading.isVisible())) test.skip();
+            await assertWidgetVisible(widgetName);
 
             const cards = await sourcePage.getWidgetCards(widgetName);
-            if (cards.length === 0) test.skip();
+            expect(cards.length, `Expected at least 1 card in widget "${widgetName}", but found 0`).toBeGreaterThan(0);
 
             // Click the first card
             const firstCard = cards[0];
@@ -269,7 +265,7 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
     const nameAndImageWidgets = ['Publishers — Name & Logo', 'Top Publishers', 'Publisher Overview'];
     for (const widgetName of nameAndImageWidgets) {
         test(`TC_SourcePage_Style_001 - "${widgetName}" cards must have BOTH Name and Image @regression`, async () => {
-            if (!(await sharedPage.getByText(widgetName, { exact: true }).first().isVisible())) test.skip();
+            await assertWidgetVisible(widgetName);
 
             const cards = await sourcePage.getWidgetCards(widgetName);
             const sampleSize = Math.min(cards.length, 5);
@@ -287,7 +283,7 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
     const onlyNameWidgets = ['Publisher Names', 'Publisher Toggle — Names', 'Publisher Tabs — Names', 'Publisher Names — Grouped'];
     for (const widgetName of onlyNameWidgets) {
         test(`TC_SourcePage_Style_002 - "${widgetName}" cards must have Name and NO Image @regression`, async () => {
-            if (!(await sharedPage.getByText(widgetName, { exact: true }).first().isVisible())) test.skip();
+            await assertWidgetVisible(widgetName);
 
             const cards = await sourcePage.getWidgetCards(widgetName);
             const sampleSize = Math.min(cards.length, 5);
@@ -305,7 +301,7 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
     const onlyImageWidgets = ['Publisher Logos', 'Publisher Slider — Images', 'Publisher Toggle — Images', 'Publisher Tabs — Images'];
     for (const widgetName of onlyImageWidgets) {
         test(`TC_SourcePage_Style_003 - "${widgetName}" cards must have Image @regression`, async () => {
-            if (!(await sharedPage.getByText(widgetName, { exact: true }).first().isVisible())) test.skip();
+            await assertWidgetVisible(widgetName);
 
             const cards = await sourcePage.getWidgetCards(widgetName);
             const sampleSize = Math.min(cards.length, 5);
@@ -320,7 +316,7 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
     const groupedWidgets = ['All Publishers', 'All Publishers — Expanded'];
     for (const widgetName of groupedWidgets) {
         test(`TC_SourcePage_Style_004 - "${widgetName}" must display Subscribed and Open Access groupings @regression`, async () => {
-            if (!(await sharedPage.getByText(widgetName, { exact: true }).first().isVisible())) test.skip();
+            await assertWidgetVisible(widgetName);
 
             const container = sourcePage.getWidgetContainer(widgetName);
             const subscribedHeader = container.getByText(/SUBSCRIBED/i).first();
@@ -336,10 +332,10 @@ test.describe.serial('Portal Source Page - Full Widgets Coverage Validation', ()
 
     test(`TC_SourcePage_Style_005 - "Publisher Directory" cards must be reverse alphabetically sorted @regression`, async () => {
         const widgetName = 'Publisher Directory';
-        if (!(await sharedPage.getByText(widgetName, { exact: true }).first().isVisible())) test.skip();
+        await assertWidgetVisible(widgetName);
 
         const cards = await sourcePage.getWidgetCards(widgetName);
-        if (cards.length === 0) test.skip();
+        expect(cards.length, `Expected at least 1 card in widget "${widgetName}", but found 0`).toBeGreaterThan(0);
 
         const cardTexts: string[] = [];
         for (const card of cards) {

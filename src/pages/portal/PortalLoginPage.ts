@@ -42,13 +42,29 @@ export class PortalLoginPage extends BasePage {
     const url = process.env.PORTAL_URL;
     if (!url) throw new Error('PORTAL_URL is not defined in .env');
 
-    await this.navigateTo(url);
-    await this.clickElement(this.signInPopupTrigger, 'Sign In Popup Trigger');
-    
-    await this.fillText(this.emailInput, email, 'Email Field');
-    if (password) {
-      await this.fillText(this.passwordInput, password, 'Password Field');
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      await this.prepareFreshSignInPage(url);
+      await this.clickElement(this.signInPopupTrigger, 'Sign In Popup Trigger');
+
+      await this.fillText(this.emailInput, email, 'Email Field');
+      if (password) {
+        await this.fillText(this.passwordInput, password, 'Password Field');
+      }
+      await this.clickElement(this.submitButton, 'Continue Button');
+
+      const outcome = await Promise.race([
+        this.forbiddenLoginError().waitFor({ state: 'visible', timeout: 2500 }).then(() => 'forbidden' as const),
+        this.emailInput.waitFor({ state: 'hidden', timeout: 2500 }).then(() => 'navigated' as const),
+        this.unregisteredUserError.waitFor({ state: 'visible', timeout: 2500 }).then(() => 'negative' as const),
+        this.invalidPasswordError.waitFor({ state: 'visible', timeout: 2500 }).then(() => 'negative' as const),
+        this.accountLockedError.waitFor({ state: 'visible', timeout: 2500 }).then(() => 'negative' as const)
+      ]).catch(() => 'timeout' as const);
+
+      if (outcome !== 'forbidden' || attempt === 2) {
+        break;
+      }
+
+      console.warn('[PortalLoginPage] Forbidden message detected during sign-in. Refreshing for a new _rndKy and retrying...');
     }
-    await this.clickElement(this.submitButton, 'Continue Button');
   }
 }

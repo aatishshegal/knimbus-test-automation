@@ -5,7 +5,7 @@ import { PortalLoginPage } from '../../../src/pages/portal/PortalLoginPage';
 import { AdminApiService } from '../../../src/api/AdminApiService';
 import coursePageData from '../../test-data/coursePageData.json';
 
-test.describe.serial('Portal Course Page - Widgets Integrity & Routing Validation', () => {
+test.describe('Portal Course Page - Widgets Integrity & Routing Validation', () => {
     let sharedPage: Page;
     let coursePage: CoursePage;
 
@@ -33,6 +33,10 @@ test.describe.serial('Portal Course Page - Widgets Integrity & Routing Validatio
             process.env.TC_USER_PASSWORD as string
         );
         await coursePage.goto();
+    });
+
+    test.beforeEach(async () => {
+        await coursePage.navigateBackToCoursePage();
     });
 
 

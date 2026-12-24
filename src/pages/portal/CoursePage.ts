@@ -351,56 +351,106 @@ export class CoursePage extends BasePage {
   }
 
   /**
-   * Verifies searching for a valid course title filters cards to matching results only.
+   * Navigates into the widget's View All results page and waits for initial results and search input.
+   */
+  private async openViewAllSearchResults(widgetName: string): Promise<{
+    searchInput: Locator;
+    resultsCountText: Locator;
+    resultCards: Locator;
+    clearAllLink: Locator;
+  }> {
+    await this.clickWidgetViewAll(widgetName);
+    await this.verifyViewAllPage();
+
+    const searchInput = this.page.getByPlaceholder(/search within results/i).first();
+    const resultsCountText = this.page.getByText(/Showing\s+[\d,]+\s+for/i).first();
+    const resultCards = this.page.locator('div:has(> .detail-container):has(> .actions), div:has(> .detail-container)');
+    const clearAllLink = this.page.getByRole('link', { name: /^Clear All$/i }).first();
+
+    await expect(resultsCountText, 'Expected results count header on Course View All page').toBeVisible({ timeout: 25000 });
+    await expect(searchInput, 'Search within results input was not found on Course View All page').toBeVisible({ timeout: 15000 });
+    await expect(resultCards.first(), 'Expected at least 1 course result card on Course View All page').toBeVisible({ timeout: 25000 });
+
+    return { searchInput, resultsCountText, resultCards, clearAllLink };
+  }
+
+  /**
+   * Verifies searching for a valid course title on the Course View All page filters to matching results.
    */
   async verifySearchFiltersMatchingResults(widgetName: string, query: string) {
-    const searchInput = this.getWidgetSearchInput(widgetName).first();
-    if (await searchInput.isVisible({ timeout: 2000 }).catch(() => false)) {
+    try {
+      const { searchInput, resultsCountText, resultCards } = await this.openViewAllSearchResults(widgetName);
+      const initialCountText = (await resultsCountText.innerText()).trim();
+
+      await searchInput.click();
       await searchInput.fill(query);
-      await this.page.waitForTimeout(1000);
-      const cards = await this.getWidgetCards(widgetName);
-      expect(cards.length).toBeGreaterThan(0);
-      for (const card of cards) {
-        const title = (await card.getAttribute('title')) || (await card.innerText()) || '';
-        expect(title.toLowerCase()).toContain(query.toLowerCase());
-      }
-    } else {
-      console.log(`[POM] Widget "${widgetName}" does not have an inline search input.`);
+      await searchInput.press('Enter');
+
+      await expect
+        .poll(async () => ((await resultsCountText.innerText().catch(() => '')).trim()), { timeout: 20000 })
+        .not.toBe(initialCountText)
+        .catch(() => {});
+
+      await expect(resultsCountText, 'Filtered results count header should be visible').toBeVisible({ timeout: 20000 });
+      await expect(resultCards.first(), `Expected matching cards for "${query}" on Course View All page`).toBeVisible({ timeout: 20000 });
+
+      const count = await resultCards.count();
+      expect(count, `Expected matching cards for "${query}" in "${widgetName}" View All, but found 0`).toBeGreaterThan(0);
+
+      const firstCardText = (await resultCards.first().innerText()).trim();
+      expect(firstCardText.toLowerCase()).toContain(query.toLowerCase());
+    } finally {
+      await this.navigateBackToCoursePage().catch(() => {});
     }
   }
 
   /**
-   * Verifies searching for a nonexistent term shows empty state or zero matching cards.
+   * Verifies searching for a nonexistent term on the Course View All page shows empty state and 0 cards.
    */
   async verifySearchNoMatchingResults(widgetName: string, query: string) {
-    const searchInput = this.getWidgetSearchInput(widgetName).first();
-    if (await searchInput.isVisible({ timeout: 2000 }).catch(() => false)) {
+    try {
+      const { searchInput, resultCards } = await this.openViewAllSearchResults(widgetName);
+
+      await searchInput.click();
       await searchInput.fill(query);
-      await this.page.waitForTimeout(1000);
-      const cards = await this.getWidgetCards(widgetName);
-      const container = this.getWidgetContainer(widgetName);
-      const hasEmptyState = await container.getByText(/no.*(record|course|data|found)/i).isVisible().catch(() => false);
-      expect(cards.length === 0 || hasEmptyState).toBeTruthy();
-    } else {
-      console.log(`[POM] Widget "${widgetName}" does not have an inline search input.`);
+      await searchInput.press('Enter');
+
+      await expect(resultCards, `Expected 0 cards for "${query}" in "${widgetName}" View All`).toHaveCount(0, { timeout: 25000 });
+      const noResultsMsg = this.page
+        .getByText(/No (records?|results?|data|documents?) found|Uh oh! No result found|Showing 0|No Document Found/i)
+        .first();
+      await expect(noResultsMsg, `Expected empty state message for "${query}" in "${widgetName}" View All`).toBeVisible({
+        timeout: 15000
+      });
+    } finally {
+      await this.navigateBackToCoursePage().catch(() => {});
     }
   }
 
   /**
-   * Clears search and verifies the full card list is restored.
+   * Clears search on the Course View All page via Clear All and verifies full course count is restored.
    */
   async verifyResetSearchRestoresCards(widgetName: string, query: string) {
-    const searchInput = this.getWidgetSearchInput(widgetName).first();
-    if (await searchInput.isVisible({ timeout: 2000 }).catch(() => false)) {
-      const initialCards = await this.getWidgetCards(widgetName);
+    try {
+      const { searchInput, resultsCountText, resultCards, clearAllLink } = await this.openViewAllSearchResults(widgetName);
+      const initialBanner = (await resultsCountText.innerText()).trim();
+
+      await searchInput.click();
       await searchInput.fill(query);
-      await this.page.waitForTimeout(1000);
-      await searchInput.fill('');
-      await this.page.waitForTimeout(1000);
-      const restoredCards = await this.getWidgetCards(widgetName);
-      expect(restoredCards.length).toBe(initialCards.length);
-    } else {
-      console.log(`[POM] Widget "${widgetName}" does not have an inline search input.`);
+      await searchInput.press('Enter');
+
+      await expect(clearAllLink, 'Expected Clear All link to appear after searching within Course results').toBeVisible({
+        timeout: 15000
+      });
+      await clearAllLink.click();
+      await expect(clearAllLink).toBeHidden({ timeout: 15000 });
+
+      await expect
+        .poll(async () => ((await resultsCountText.innerText().catch(() => '')).trim()), { timeout: 25000 })
+        .toBe(initialBanner);
+      await expect(resultCards.first(), 'Expected course cards to be restored after clearing search').toBeVisible({ timeout: 20000 });
+    } finally {
+      await this.navigateBackToCoursePage().catch(() => {});
     }
   }
 

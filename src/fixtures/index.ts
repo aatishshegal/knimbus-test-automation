@@ -6,6 +6,7 @@ import { MandatoryDetailsPage } from '@pages/portal/MandatoryDetailsPage';
 import { WelcomePage } from '@pages/portal/WelcomePage';
 import { OtpPage } from '@pages/portal/OtpPage';
 import { HomePage } from '@pages/portal/HomePage';
+import { ResultsPage } from '@pages/portal/ResultsPage';
 import { CoursePage } from '@pages/portal/CoursePage';
 import { TermsAndConditionsModal } from '@pages/portal/TermsAndConditionsModal';
 import { RegistrationPage } from '@pages/portal/RegistrationPage';
@@ -35,6 +36,7 @@ type MyFixtures = {
   welcomePage: WelcomePage;
   otpPage: OtpPage;
   homePage: HomePage;
+  resultsPage: ResultsPage;
   coursePage: CoursePage;
   termsAndConditionsModal: TermsAndConditionsModal;
   registrationPage: RegistrationPage;
@@ -84,6 +86,10 @@ export const test = base.extend<MyFixtures>({
   homePage: async ({ page }, use) => {
     const homePage = new HomePage(page);
     await use(homePage);
+  },
+  resultsPage: async ({ page }, use) => {
+    const resultsPage = new ResultsPage(page);
+    await use(resultsPage);
   },
   coursePage: async ({ page }, use) => {
     const coursePage = new CoursePage(page);

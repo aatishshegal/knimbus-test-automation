@@ -16,6 +16,39 @@ export class BasePage {
     }
   }
 
+  forbiddenLoginError(): Locator {
+    return this.page.getByText(/Forbidden!!!.*Kindly refresh and try to re-login/i);
+  }
+
+  /**
+   * Clears any stale _rndKy cookie, navigates to the origin to get a fresh _rndKy,
+   * and reloads the page so sign-in does not trigger "Forbidden" errors.
+   */
+  async prepareFreshSignInPage(targetUrl: string): Promise<void> {
+    const originUrl = new URL('/', targetUrl).toString();
+    const normalizedOrigin = originUrl.replace(/\/$/, '');
+    const wasAlreadyOnOrigin = this.page.url().startsWith(normalizedOrigin);
+    console.log(`Preparing fresh sign-in session at: ${originUrl}`);
+
+    try {
+      await this.page.context().clearCookies({ name: '_rndKy' });
+      await this.page.goto(originUrl, { waitUntil: 'domcontentloaded' });
+
+      const cookies = await this.page.context().cookies(originUrl);
+      const hasRndKy = cookies.some((c) => c.name === '_rndKy');
+      if (!hasRndKy || wasAlreadyOnOrigin) {
+        await this.page.reload({ waitUntil: 'domcontentloaded' });
+      }
+
+      const normalizedTarget = targetUrl.replace(/\/$/, '');
+      if (normalizedTarget !== normalizedOrigin) {
+        await this.page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+      }
+    } catch (error) {
+      throw new Error(`Failed to prepare fresh sign-in page for ${targetUrl}. Error: ${(error as Error).message}`);
+    }
+  }
+
   async clickElement(locator: Locator, elementName: string) {
     console.log(`Clicking on: ${elementName}`);
     try {

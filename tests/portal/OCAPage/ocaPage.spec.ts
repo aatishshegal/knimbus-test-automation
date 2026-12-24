@@ -19,12 +19,14 @@ test.describe.serial('Portal OCA Page - Off-Campus Access Widgets & Resource Rou
       fs.mkdirSync(authDir, { recursive: true });
     }
 
-    // Sanitize any existing storageState (remove googtrans translation cookies)
+    // Sanitize any existing storageState (remove googtrans and stale _rndKy cookies)
     if (fs.existsSync(storagePath)) {
       try {
         const existingData = JSON.parse(fs.readFileSync(storagePath, 'utf8'));
         if (existingData.cookies) {
-          existingData.cookies = existingData.cookies.filter((c: any) => !c.name.includes('googtrans'));
+          existingData.cookies = existingData.cookies.filter(
+            (c: any) => !c.name.includes('googtrans') && c.name !== '_rndKy'
+          );
           fs.writeFileSync(storagePath, JSON.stringify(existingData, null, 2));
         }
       } catch (e) {}
@@ -78,7 +80,9 @@ test.describe.serial('Portal OCA Page - Off-Campus Access Widgets & Resource Rou
       await context.storageState({ path: storagePath });
       const savedState = JSON.parse(fs.readFileSync(storagePath, 'utf8'));
       if (savedState.cookies) {
-        savedState.cookies = savedState.cookies.filter((c: any) => !c.name.includes('googtrans'));
+        savedState.cookies = savedState.cookies.filter(
+          (c: any) => !c.name.includes('googtrans') && c.name !== '_rndKy'
+        );
         fs.writeFileSync(storagePath, JSON.stringify(savedState, null, 2));
       }
       console.log(`[Setup] Session successfully saved to: ${storagePath}`);

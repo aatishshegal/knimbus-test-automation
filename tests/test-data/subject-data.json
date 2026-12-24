@@ -1,0 +1,62 @@
+{
+  "widgetList": [
+    {
+      "name": "Subjects — Name & Image",
+      "description": "Academic disciplines displayed with name and representative image.",
+      "style": "nameAndImage",
+      "hasSearch": true,
+      "hasSlider": false,
+      "hasViewAll": false
+    },
+    {
+      "name": "Subjects — Gallery",
+      "description": "Visual gallery of academic subjects and disciplines.",
+      "style": "onlyImage",
+      "hasSearch": true,
+      "hasSlider": false,
+      "hasViewAll": false
+    },
+    {
+      "name": "Subject Directory",
+      "description": "Alphabetical listing of all academic subjects.",
+      "style": "onlyName",
+      "hasSearch": true,
+      "hasSlider": false,
+      "hasViewAll": false
+    },
+    {
+      "name": "Subject Slider — Cards",
+      "description": "Interactive slider showcasing subjects with cover images.",
+      "style": "nameAndImage",
+      "hasSearch": false,
+      "hasSlider": true,
+      "hasViewAll": false
+    },
+    {
+      "name": "Subject Slider — Gallery",
+      "description": "Image slider highlighting key academic disciplines.",
+      "style": "onlyImage",
+      "hasSearch": true,
+      "hasSlider": false,
+      "hasViewAll": false
+    },
+    {
+      "name": "Featured Subjects",
+      "description": "Selected subjects with name and image for focused browsing.",
+      "style": "nameAndImage",
+      "hasSearch": true,
+      "hasSlider": false,
+      "hasViewAll": false
+    }
+  ],
+  "search": {
+    "fallbackPositiveQuery": "Accounting",
+    "invalidQuery": "NON_EXISTENT_SUBJECT_XYZ_9999",
+    "placeholder": "Search"
+  },
+  "viewports": {
+    "desktop": { "width": 1920, "height": 1080 },
+    "tabletLandscape": { "width": 1024, "height": 768 },
+    "tabletPortrait": { "width": 768, "height": 1024 }
+  }
+}

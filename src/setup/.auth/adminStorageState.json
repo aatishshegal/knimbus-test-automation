@@ -3,7 +3,7 @@
     {
       "name": "GCLB",
       "value": "\"3116c2338d309127\"",
-      "domain": "qa.knimbus.com",
+      "domain": "qa-v2.knimbus.com",
       "path": "/",
       "expires": -1,
       "httpOnly": true,
@@ -83,7 +83,7 @@
     {
       "name": "SESSION",
       "value": "NGE5NGM1MzItNTNjMy00ZmM4LTgxOTQtNWJlMWZmNmRlZGJl",
-      "domain": "qa.knimbus.com",
+      "domain": "qa-v2.knimbus.com",
       "path": "/",
       "expires": -1,
       "httpOnly": true,
@@ -93,7 +93,7 @@
   ],
   "origins": [
     {
-      "origin": "https://qa.knimbus.com",
+      "origin": "https://qa-v2.knimbus.com",
       "localStorage": [
         {
           "name": "eLibCustomLabelFields",

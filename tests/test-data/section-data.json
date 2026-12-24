@@ -1,0 +1,116 @@
+{
+  "viewports": {
+    "desktop": { "width": 1920, "height": 1080 },
+    "responsive": [
+      { "width": 375, "height": 812, "name": "portrait" },
+      { "width": 812, "height": 375, "name": "landscape" },
+      { "width": 768, "height": 1024, "name": "landscape_md" },
+      { "width": 1920, "height": 1080, "name": "landscape_lg" }
+    ]
+  },
+  "widgets": {
+    "librarySections": {
+      "heading": "Library Sections",
+      "description": "Browse all sections and collections available through the library.",
+      "containerSelector": ".widgetListNameWithImageCard ul li",
+      "titleSelector": ".widgetNwlCardTitle",
+      "positiveQuery": "Cybersecurity",
+      "negativeQuery": "INVALID_SECTION_XYZ_999",
+      "resetQuery": "Section"
+    },
+    "sectionGallery": {
+      "heading": "Section Gallery",
+      "description": "Visual overview of library sections with cover images.",
+      "containerSelector": ".widgetListOnlyImageCard ul li",
+      "titleSelector": ".widgetNwlCardTitle",
+      "positiveQuery": "Mix Content",
+      "negativeQuery": "NON_EXISTENT_GALLERY_ITEM_999",
+      "resetQuery": "Section"
+    },
+    "sectionsWithCovers": {
+      "heading": "Sections with Covers",
+      "description": "Section names paired with representative images, sorted alphabetically.",
+      "containerSelector": ".widgetListNameWithImageCard ul li",
+      "titleSelector": ".widgetNwlCardTitle",
+      "positiveQuery": "Pharmacy",
+      "negativeQuery": "NOT_FOUND_COVER_SECTION",
+      "resetQuery": "Section"
+    },
+    "sectionDirectory": {
+      "heading": "Section Directory",
+      "description": "Alphabetical listing of all library sections.",
+      "containerSelector": ".widgetListOnlyNameCard ul li",
+      "titleSelector": ".widgetOnlyNameCardTitle",
+      "positiveQuery": "Architecture 1",
+      "negativeQuery": "UNKNWN_DIR_ITEM_123",
+      "resetQuery": "Section"
+    },
+    "featuredSections": {
+      "heading": "Featured Sections",
+      "description": "Highlighted sections presented in an interactive slider.",
+      "containerSelector": ".widgetNameWithImageSliderCard .react-multi-carousel-list",
+      "titleSelector": ".sliderCardItemTitle"
+    },
+    "sectionSpotlight": {
+      "heading": "Section Spotlight",
+      "description": "Cover-image slider showcasing key library sections.",
+      "containerSelector": ".widgetOnlyImageSliderCard .react-multi-carousel-list"
+    },
+    "selectedSectionsGallery": {
+      "heading": "Selected Sections — Gallery",
+      "description": "Image gallery for designated institutional sections.",
+      "containerSelector": ".widgetListOnlyImageCard ul li",
+      "positiveQuery": "Pharmacy",
+      "negativeQuery": "INVALID_SELECTED_GALLERY_999",
+      "resetQuery": "Section"
+    },
+    "selectedSectionsDetails": {
+      "heading": "Selected Sections — Details",
+      "description": "Detailed cards for designated institutional sections.",
+      "containerSelector": ".widgetListNameWithImageCard ul li",
+      "titleSelector": ".widgetNwlCardTitle",
+      "positiveQuery": "Section Data",
+      "negativeQuery": "UNMATCHED_DETAILS_SECTION_99",
+      "resetQuery": "Section"
+    },
+    "newArrivals": {
+      "heading": "New Arrivals",
+      "description": "The latest journals, books, and resources recently added to the library.",
+      "titleSelector": ".sliderCardItemTitle",
+      "descSelector": ".sliderCardItemDescription",
+      "primaryTab": "Pharmacy",
+      "targetTab": "Cybersecurity",
+      "subTabs": ["Pharmacy", "Cybersecurity", "Medical"]
+    },
+    "recentlyAdded": {
+      "heading": "Recently Added",
+      "description": "Fresh content across subscribed collections, grouped for easy browsing.",
+      "titleSelector": ".secGrpWidget2CardTitle",
+      "descSelector": ".secGrpWidget2CardDesc",
+      "primaryTab": "Pharmacy",
+      "targetTab": "Cybersecurity",
+      "subTabs": ["Pharmacy", "Cybersecurity", "Medical"]
+    },
+    "popularResources": {
+      "heading": "Popular Resources",
+      "description": "Top-rated and frequently accessed materials across the library.",
+      "titleSelector": ".sliderCardItemTitle"
+    },
+    "latestByFormat": {
+      "heading": "Latest by Format",
+      "description": "New arrivals organised by content type and discipline.",
+      "titleSelector": ".secGrpWidget2CardTitle",
+      "primaryTab": "Pharmacy",
+      "targetTab": "Cybersecurity"
+    },
+    "sectionImageGallery": {
+      "heading": "Section Image Gallery",
+      "description": "Image-only browse for selected library sections.",
+      "containerSelector": ".widgetListOnlyImageCard ul li",
+      "viewAllSelector": "a.viewAll"
+    }
+  },
+  "sectionResults": {
+    "targetSectionName": "Cybersecurity"
+  }
+}

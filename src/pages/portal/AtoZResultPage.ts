@@ -4,24 +4,21 @@ import { BasePage } from '../BasePage';
 export class AtoZResultPage extends BasePage {
   readonly atozNavLink: Locator;
   readonly breadcrumbAtoZ: Locator;
-  readonly pageHeading: Locator;
   readonly pageSubtitle: Locator;
-  readonly bannerImage: Locator;
   readonly alphabetContainer: Locator;
   readonly ecatalogTab: Locator;
   readonly multimediaTab: Locator;
   readonly searchWithinInput: Locator;
-  readonly searchWithinButton: Locator;
   readonly viewSwitcher: Locator;
   readonly sortDropdown: Locator;
   readonly resultsCountText: Locator;
-  readonly filtersSidebar: Locator;
   readonly filtersHeader: Locator;
   readonly filterCollapseToggle: Locator;
+  readonly clearAllFiltersLink: Locator;
+  readonly removeFilterButton: Locator;
   readonly resultCards: Locator;
   readonly paginationContainer: Locator;
   readonly nextPageButton: Locator;
-  readonly prevPageButton: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -36,13 +33,8 @@ export class AtoZResultPage extends BasePage {
       .getByText(/A-Z List/i)
       .first();
 
-    // Banner Title & Subtitle
-    this.pageHeading = page.locator('.page-title, .grp-widget-title, .title, .banner-title, h1, h2, h3, h4, h5, p')
-      .filter({ hasText: /^A-Z List$/i })
-      .first();
-
+    // Banner Subtitle
     this.pageSubtitle = page.getByText(/An exhaustive catalog of your organization's digital assets/i).first();
-    this.bannerImage = page.locator('img[alt*="A2Z"], img[src*="atoz"], img[alt*="A-Z"]').first();
 
     // Alphabet Bar Container
     this.alphabetContainer = page.locator('div, ul, nav, section')
@@ -61,9 +53,6 @@ export class AtoZResultPage extends BasePage {
 
     // Search Within Results
     this.searchWithinInput = page.getByPlaceholder(/search within results/i).first();
-    this.searchWithinButton = page.getByRole('button', { name: /search/i })
-      .or(page.locator('.search-within, .search-box, div:has(> input[placeholder*="within"])').locator('button, span, i, svg'))
-      .first();
 
     // View Switcher & Sort Dropdown
     this.viewSwitcher = page.getByRole('button', { name: /Grid View|List View/i })
@@ -79,9 +68,12 @@ export class AtoZResultPage extends BasePage {
     this.resultCards = page.locator('div:has(> .detail-container):has(> .actions), div:has(> .detail-container)');
 
     // Sidebar Filters
-    this.filtersSidebar = page.locator('.filter-block, [class*="filter-block"]').first();
     this.filtersHeader = page.locator('.filter-block-heading.web-view');
     this.filterCollapseToggle = page.locator('.filter-toggle-web button');
+    this.clearAllFiltersLink = page.getByRole('link', { name: /^Clear All$/i })
+      .or(page.locator('a, button').filter({ hasText: /^Clear All$/i }))
+      .first();
+    this.removeFilterButton = page.getByRole('link', { name: /Remove Filter/i }).first();
 
     // Pagination
     this.paginationContainer = page.locator('ul.pagination, .pagination, [class*="pagination"]')
@@ -92,11 +84,17 @@ export class AtoZResultPage extends BasePage {
       .or(this.paginationContainer.locator('button, a').filter({ hasText: /Next/i }))
       .or(page.getByRole('button', { name: /Next/i }))
       .first();
+  }
 
-    this.prevPageButton = this.paginationContainer.getByRole('button', { name: /Prev|Previous/i })
-      .or(this.paginationContainer.locator('button, a').filter({ hasText: /Prev/i }))
-      .or(page.getByRole('button', { name: /Prev|Previous/i }))
+  /**
+   * Waits for active catalog count or empty-state message to render.
+   */
+  private async waitForCatalogSettled(timeoutMs: number = 25000) {
+    const settledState = this.resultsCountText
+      .or(this.page.getByText(/No (records?|results?|data|documents?) found|Uh oh! No result found|Showing 0|No Document Found/i).first())
+      .or(this.page.locator('.no-results, .no-data, .empty-state, [class*="no-result"]').first())
       .first();
+    await expect(settledState).toBeVisible({ timeout: timeoutMs });
   }
 
   /**
@@ -108,15 +106,14 @@ export class AtoZResultPage extends BasePage {
     await expect(this.atozNavLink).toBeVisible({ timeout: 25000 });
     await this.clickElement(this.atozNavLink, 'A-Z List Navbar Link');
     await this.verifyPageLoaded();
+    await this.waitForCatalogSettled(25000);
 
     // Clear any active filters from previous tests to guarantee a fresh state
-    const clearAll = this.page.getByRole('link', { name: /^Clear All$/i })
-      .or(this.page.locator('a, button').filter({ hasText: /^Clear All$/i }))
-      .first();
-    if (await clearAll.isVisible({ timeout: 1000 }).catch(() => false)) {
+    if (await this.clearAllFiltersLink.isVisible({ timeout: 1000 }).catch(() => false)) {
       console.log('[POM] Clearing leftover active filters for fresh test state...');
-      await clearAll.click();
-      await this.page.waitForTimeout(1500);
+      await this.clearAllFiltersLink.click();
+      await expect(this.clearAllFiltersLink).toBeHidden({ timeout: 10000 }).catch(() => {});
+      await this.waitForCatalogSettled(25000);
     }
 
     // Clear search within input if populated from prior tests
@@ -126,7 +123,7 @@ export class AtoZResultPage extends BasePage {
         console.log('[POM] Clearing leftover search input for fresh test state...');
         await this.searchWithinInput.fill('');
         await this.searchWithinInput.press('Enter');
-        await this.page.waitForTimeout(1500);
+        await this.waitForCatalogSettled(25000);
       }
     }
   }
@@ -136,7 +133,7 @@ export class AtoZResultPage extends BasePage {
    */
   async verifyPageLoaded() {
     console.log('[POM] Verifying A-Z List Page loaded...');
-    await expect(this.pageSubtitle).toBeVisible({ timeout: 20000 });
+    await expect(this.pageSubtitle, 'A-Z List page subtitle was not found').toBeVisible({ timeout: 20000 });
   }
 
   /**
@@ -144,7 +141,7 @@ export class AtoZResultPage extends BasePage {
    */
   async verifyBreadcrumbs() {
     console.log('[POM] Verifying Breadcrumbs...');
-    await expect(this.breadcrumbAtoZ).toBeVisible({ timeout: 15000 });
+    await expect(this.breadcrumbAtoZ, 'A-Z List breadcrumb was not found').toBeVisible({ timeout: 15000 });
   }
 
   /**
@@ -173,9 +170,14 @@ export class AtoZResultPage extends BasePage {
    */
   async clickAlphabetLetter(letter: string) {
     console.log(`[POM] Clicking Alphabet letter: ${letter}...`);
+    const prevCountText = (await this.resultsCountText.innerText().catch(() => '')).trim();
     const letterLocator = this.getLetterLocator(letter);
     await this.clickElement(letterLocator, `Alphabet Letter ${letter}`);
-    await this.page.waitForTimeout(2500);
+    await this.waitForCatalogSettled(25000);
+    await expect.poll(
+      async () => ((await this.resultsCountText.innerText().catch(() => '')).trim()),
+      { timeout: 10000 }
+    ).not.toBe(prevCountText).catch(() => {});
   }
 
   /**
@@ -230,11 +232,12 @@ export class AtoZResultPage extends BasePage {
     console.log(`[POM] Expanding filter facet: ${facetName}...`);
     const facetLocator = this.getFilterFacet(facetName);
     await expect(facetLocator).toBeVisible({ timeout: 10000 });
-    await this.clickElement(facetLocator, `Facet ${facetName}`);
-    await this.page.waitForTimeout(1000);
 
     const accordionItem = facetLocator.locator('xpath=ancestor::*[contains(@class, "accordion-item")]');
     const accordionBody = accordionItem.locator('.accordion-collapse, .accordion-body');
+    if (!(await accordionBody.first().isVisible().catch(() => false))) {
+      await this.clickElement(facetLocator, `Facet ${facetName}`);
+    }
     await expect(accordionBody.first()).toBeVisible({ timeout: 5000 });
   }
 
@@ -253,10 +256,25 @@ export class AtoZResultPage extends BasePage {
    */
   async searchWithinResults(query: string) {
     console.log(`[POM] Searching within results for: "${query}"...`);
-    await expect(this.searchWithinInput).toBeVisible({ timeout: 10000 });
+    await this.waitForCatalogSettled(25000);
+    await expect(this.searchWithinInput, 'Search within results input was not found').toBeVisible({ timeout: 10000 });
+    const prevCountText = (await this.resultsCountText.innerText().catch(() => '')).trim();
+    await this.searchWithinInput.click();
     await this.searchWithinInput.fill(query);
     await this.searchWithinInput.press('Enter');
-    await this.page.waitForTimeout(3000);
+    await this.waitForCatalogSettled(25000);
+
+    if (query.trim().length > 0 && prevCountText) {
+      await expect.poll(
+        async () => {
+          const cards = await this.resultCards.count().catch(() => -1);
+          if (cards === 0) return true;
+          const nextText = (await this.resultsCountText.innerText().catch(() => '')).trim();
+          return nextText !== '' && nextText !== prevCountText;
+        },
+        { timeout: 15000 }
+      ).toBe(true).catch(() => {});
+    }
   }
 
   /**
@@ -274,8 +292,8 @@ export class AtoZResultPage extends BasePage {
    */
   async verifyResultsDisplayed() {
     console.log('[POM] Verifying Results Grid Cards...');
-    await expect(this.resultsCountText).toBeVisible({ timeout: 15000 });
-    await expect(this.resultCards.first()).toBeVisible({ timeout: 15000 });
+    await expect(this.resultsCountText, 'Catalog results count header was not visible').toBeVisible({ timeout: 25000 });
+    await expect(this.resultCards.first(), 'Expected at least 1 catalog result card to be visible').toBeVisible({ timeout: 25000 });
     const count = await this.resultCards.count();
     expect(count, 'Expected at least 1 result card to be visible in the catalog grid').toBeGreaterThan(0);
   }
@@ -389,18 +407,22 @@ export class AtoZResultPage extends BasePage {
    */
   async selectFirstFacetOption(facetName: string) {
     console.log(`[POM] Selecting first option under facet: ${facetName}...`);
+    const prevCountText = (await this.resultsCountText.innerText().catch(() => '')).trim();
     const facetLocator = this.getFilterFacet(facetName);
     const accordionItem = facetLocator.locator('xpath=ancestor::*[contains(@class, "accordion-item")]');
     const firstOptionLabel = accordionItem.locator('.filter-item-box, label.filter-chk-box-label, input.filter-chk-box').first();
     await expect(firstOptionLabel).toBeVisible({ timeout: 5000 });
     await this.clickElement(firstOptionLabel, `First option in ${facetName}`);
-    await this.page.waitForTimeout(2500);
 
-    // Verify active filter indicator (Clear All link becomes visible)
-    const clearAll = this.page.getByRole('link', { name: /^Clear All$/i })
-      .or(this.page.locator('a, button').filter({ hasText: /^Clear All$/i }))
-      .first();
-    await expect(clearAll).toBeVisible({ timeout: 10000 });
+    // Verify active filter indicator (Clear All link becomes visible) and wait for filtered catalog update
+    await expect(this.clearAllFiltersLink).toBeVisible({ timeout: 10000 });
+    await this.waitForCatalogSettled(25000);
+    if (prevCountText) {
+      await expect.poll(
+        async () => ((await this.resultsCountText.innerText().catch(() => '')).trim()),
+        { timeout: 12000 }
+      ).not.toBe(prevCountText).catch(() => {});
+    }
   }
 
   /**
@@ -408,13 +430,10 @@ export class AtoZResultPage extends BasePage {
    */
   async clearAllFilters() {
     console.log('[POM] Clearing all active filters...');
-    const clearAll = this.page.getByRole('link', { name: /^Clear All$/i })
-      .or(this.page.locator('a, button').filter({ hasText: /^Clear All$/i }))
-      .first();
-    await expect(clearAll).toBeVisible({ timeout: 5000 });
-    await this.clickElement(clearAll, 'Clear All Filters Link');
-    await expect(clearAll).toBeHidden({ timeout: 7000 });
-    await this.page.waitForTimeout(1000);
+    await expect(this.clearAllFiltersLink).toBeVisible({ timeout: 5000 });
+    await this.clickElement(this.clearAllFiltersLink, 'Clear All Filters Link');
+    await expect(this.clearAllFiltersLink).toBeHidden({ timeout: 10000 });
+    await this.waitForCatalogSettled(25000);
     await this.verifyResultsDisplayed();
   }
 
@@ -423,10 +442,86 @@ export class AtoZResultPage extends BasePage {
    */
   async verifyAppliedFilterTag(expectedText: string) {
     console.log(`[POM] Verifying applied filter tag: ${expectedText}...`);
+    const escapedText = expectedText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const filterTag = this.page.locator('.filter-block, [class*="filter-block"]')
-      .getByText(new RegExp(expectedText, 'i'))
+      .getByText(new RegExp(escapedText, 'i'))
       .first();
-    await expect(filterTag).toBeVisible({ timeout: 10000 });
+    await expect(filterTag, `Expected applied filter tag "${expectedText}" to be visible in sidebar`).toBeVisible({ timeout: 10000 });
+  }
+
+  /**
+   * Parses the total results count shown in the catalog header (e.g., "Showing 1,234 for ...").
+   */
+  async getTotalResultsCount(): Promise<number> {
+    await expect(this.resultsCountText, 'Catalog results count header was not found').toBeVisible({ timeout: 15000 });
+    const text = await this.resultsCountText.innerText();
+    const match = text.match(/Showing\s+([\d,]+)/i);
+    expect(match, `Results count header was not found or had unexpected format: "${text}"`).not.toBeNull();
+    return parseInt(match![1].replace(/,/g, ''), 10);
+  }
+
+  /**
+   * Performs a valid search within results and verifies the applied filter tag and narrowed count.
+   */
+  async verifySearchWithinValidFlow(query: string) {
+    const initialCount = await this.getTotalResultsCount();
+    await this.searchWithinResults(query);
+    await this.verifyAppliedFilterTag(query);
+    await this.verifyResultsDisplayed();
+    const filteredCount = await this.getTotalResultsCount();
+    expect(filteredCount, 'Expected valid search within results to return matching records').toBeGreaterThan(0);
+    expect(filteredCount, 'Expected filtered count not to exceed initial catalog count').toBeLessThanOrEqual(initialCount);
+  }
+
+  /**
+   * Performs an invalid/non-matching search within results, asserts empty state, and resets filters.
+   */
+  async verifySearchWithinNoResultsFlow(query: string) {
+    await this.searchWithinResults(query);
+    await this.verifyAppliedFilterTag(query);
+    await this.verifyNoResultsFound();
+    await this.clearAllFilters();
+  }
+
+  /**
+   * Applies a sidebar facet filter, extracts a keyword from the first filtered card,
+   * searches within those filtered results, verifies matches, and resets all filters.
+   */
+  async verifyFilteredSearchWithinValid(facetName: string) {
+    await this.expandFilterFacet(facetName);
+    await this.selectFirstFacetOption(facetName);
+    await this.verifyResultsDisplayed();
+
+    const firstCardTitle = (await this.resultCards.first().locator('.title, h4, h5, button, a').first().innerText()).trim();
+    const keywordMatch = firstCardTitle.match(/[A-Za-z0-9]{4,}/);
+    const keyword = keywordMatch ? keywordMatch[0] : firstCardTitle.split(/\s+/)[0];
+    expect(keyword, `Could not extract a searchable keyword from first filtered card title "${firstCardTitle}"`).toBeTruthy();
+
+    await this.searchWithinResults(keyword);
+    await this.verifyAppliedFilterTag(keyword);
+    await this.verifyResultsDisplayed();
+    await this.clearAllFilters();
+  }
+
+  /**
+   * Applies a sidebar facet filter, searches with a non-matching query, verifies empty state,
+   * and resets all filters.
+   */
+  async verifyFilteredSearchWithinNegative(facetName: string, invalidQuery: string) {
+    await this.expandFilterFacet(facetName);
+    await this.selectFirstFacetOption(facetName);
+    await this.verifyResultsDisplayed();
+    await this.verifySearchWithinNoResultsFlow(invalidQuery);
+  }
+
+  /**
+   * Applies an alphabet filter letter, searches with a non-matching query, verifies empty state,
+   * and resets all filters.
+   */
+  async verifyAlphabetFilteredSearchWithinNegative(letter: string, invalidQuery: string) {
+    await this.clickAlphabetLetter(letter);
+    await this.verifyResultsDisplayed();
+    await this.verifySearchWithinNoResultsFlow(invalidQuery);
   }
 
   /**
@@ -434,9 +529,74 @@ export class AtoZResultPage extends BasePage {
    */
   async verifyNoResultsFound() {
     console.log('[POM] Verifying No Results Found message...');
-    const noResults = this.page.getByText(/No (records|results|data) found|Showing 0 for|No Document Found/i)
+    await expect(this.resultCards, 'Expected 0 result cards for non-matching query').toHaveCount(0, { timeout: 30000 });
+    const noResults = this.page.getByText(/No (records?|results?|data|documents?) found|Uh oh! No result found|Showing 0|No Document Found/i)
       .or(this.page.locator('.no-results, .no-data, .empty-state, [class*="no-result"]'))
       .first();
-    await expect(noResults).toBeVisible({ timeout: 10000 });
+    await expect(noResults, 'Expected "No results found" empty state message to be visible').toBeVisible({ timeout: 15000 });
+  }
+
+  /**
+   * Submits an empty search within results and verifies no filter tag is created and catalog stays intact.
+   */
+  async verifyEmptySearchIgnored() {
+    const initialCount = await this.getTotalResultsCount();
+    await this.searchWithinResults('');
+    await expect(this.clearAllFiltersLink, 'Empty search should not create an active filter tag').toBeHidden({ timeout: 5000 });
+    await this.verifyResultsDisplayed();
+    const afterCount = await this.getTotalResultsCount();
+    expect(afterCount, 'Expected catalog count to remain unchanged after empty search').toBe(initialCount);
+  }
+
+  /**
+   * Switches to Multimedia tab, searches a non-matching query, verifies empty state, and resets.
+   */
+  async verifyMultimediaSearchWithinNegative(invalidQuery: string) {
+    await this.switchTab('Multimedia');
+    await this.searchWithinResults(invalidQuery);
+    await this.verifyAppliedFilterTag(invalidQuery);
+    await this.verifyNoResultsFound();
+    await this.clickElement(this.clearAllFiltersLink, 'Clear All Filters Link');
+    await expect(this.clearAllFiltersLink).toBeHidden({ timeout: 10000 });
+  }
+
+  /**
+   * Searches a non-matching query, removes the filter tag individually via Remove Filter,
+   * and verifies the catalog results are restored.
+   */
+  async verifyRemoveIndividualFilterRestoresCatalog(invalidQuery: string) {
+    await this.searchWithinResults(invalidQuery);
+    await this.verifyAppliedFilterTag(invalidQuery);
+    await this.verifyNoResultsFound();
+    await expect(this.removeFilterButton, 'Expected individual "Remove Filter" button to be visible').toBeVisible({ timeout: 10000 });
+    await this.clickElement(this.removeFilterButton, 'Remove Filter Button');
+    await expect(this.clearAllFiltersLink).toBeHidden({ timeout: 10000 });
+    await this.waitForCatalogSettled(25000);
+    await this.verifyResultsDisplayed();
+  }
+
+  /**
+   * Combines alphabet letter filter + sidebar facet filter + non-matching search within query,
+   * verifies empty state, and resets all filters.
+   */
+  async verifyCombinedAlphabetFacetAndNegativeSearch(letter: string, facetName: string, invalidQuery: string) {
+    await this.clickAlphabetLetter(letter);
+    await this.verifyResultsDisplayed();
+    await this.expandFilterFacet(facetName);
+    await this.selectFirstFacetOption(facetName);
+    await this.verifyResultsDisplayed();
+    await this.verifySearchWithinNoResultsFlow(invalidQuery);
+  }
+
+  /**
+   * Verifies that collapsing and re-expanding the filter sidebar preserves an active negative search state.
+   */
+  async verifyNegativeSearchPersistsAcrossSidebarToggle(invalidQuery: string) {
+    await this.searchWithinResults(invalidQuery);
+    await this.verifyNoResultsFound();
+    await this.toggleFilterSidebar();
+    await this.verifyNoResultsFound();
+    await this.toggleFilterSidebar();
+    await this.clearAllFilters();
   }
 }

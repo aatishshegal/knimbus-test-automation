@@ -1,14 +1,20 @@
 import { Page } from '@playwright/test';
 import { test, expect } from '../../../src/fixtures';
 import { HomePage } from '../../../src/pages/portal/HomePage';
+import { ResultsPage } from '../../../src/pages/portal/ResultsPage';
 import { PortalLoginPage } from '../../../src/pages/portal/PortalLoginPage';
 import { AdminApiService } from '../../../src/api/AdminApiService';
+import {
+    validateAllContentTypeCounts,
+    validateSingleContentTypeCount
+} from '@utils/contentTypeValidator';
 import homePageData from '../../test-data/homePageData.json';
 
 
-test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation', () => {
+test.describe('Portal Home Page - Widgets Integrity & Routing Validation', () => {
     let sharedPage: Page;
     let homePage: HomePage;
+    let resultsPage: ResultsPage;
 
     test.beforeAll(async ({ browser }) => {
         // Setup Admin API state ONCE
@@ -28,11 +34,14 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
 
         const portalLoginPage = new PortalLoginPage(sharedPage);
         homePage = new HomePage(sharedPage);
+        resultsPage = new ResultsPage(sharedPage);
 
         await portalLoginPage.login(
             process.env.TC_USER_EMAIL as string,
             process.env.TC_USER_PASSWORD as string
         );
+        await sharedPage.waitForURL(url => !url.href.includes('/login'), { timeout: 25000 }).catch(() => { });
+        await sharedPage.waitForLoadState('domcontentloaded');
         await homePage.verifyHomePage();
     });
 
@@ -247,12 +256,23 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
         await homePage.verifyHomePage();
     });
 
+    test('TC_HomePage_015 - Should match first 2 Home Page Content Types counts with Results Page counts @smoke @regression', async () => {
+        test.setTimeout(120000);
+        await validateAllContentTypeCounts(homePage, resultsPage, 2);
+    });
+
+    for (const contentType of homePageData.contentWidgetExpectedCards.slice(0, 2)) {
+        test(`TC_HomePage_016 - Should match Home Page count with Results count for "${contentType}" @regression`, async () => {
+            await validateSingleContentTypeCount(homePage, resultsPage, contentType);
+        });
+    }
+
 
     // ============================================================
     // 6. COURSE WIDGET
     // ============================================================
 
-    test('TC_HomePage_015 - Should display valid cards in Course widget @regression', async () => {
+    test('TC_HomePage_017 - Should display valid cards in Course widget @regression', async () => {
 
         const courseCards = await homePage.getWidgetCards('Course');
 
@@ -267,7 +287,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
         }
     });
 
-    test('TC_HomePage_016 - Should display specific Course cards as configured in env @regression', async () => {
+    test('TC_HomePage_018 - Should display specific Course cards as configured in env @regression', async () => {
         const envCards = process.env.COURSE_WIDGET_EXPECTED_CARDS || '';
         const expectedCards = envCards.split(',').map(c => c.trim()).filter(c => c.length > 0);
 
@@ -278,7 +298,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     });
 
 
-    test('TC_HomePage_017 - Should navigate correctly when clicking a Course card @regression', async () => {
+    test('TC_HomePage_019 - Should navigate correctly when clicking a Course card @regression', async () => {
 
         const courseCard = await homePage.getFirstWidgetCard('Course');
 
@@ -296,7 +316,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     // 7. USEFUL LINKS WIDGET
     // ============================================================
 
-    test('TC_HomePage_018 - Should display valid Useful Links cards @regression', async () => {
+    test('TC_HomePage_020 - Should display valid Useful Links cards @regression', async () => {
 
         const usefulLinks = await homePage.getWidgetCards('Useful Links');
 
@@ -312,7 +332,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     });
 
 
-    test('TC_HomePage_019 - Should have valid target URL for Useful Links @regression', async () => {
+    test('TC_HomePage_021 - Should have valid target URL for Useful Links @regression', async () => {
 
         const usefulLinks = await homePage.getWidgetCards('Useful Links');
 
@@ -325,7 +345,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
         }
     });
 
-    test('TC_HomePage_020 - Should display specific Useful Links cards as configured in env @regression', async () => {
+    test('TC_HomePage_022 - Should display specific Useful Links cards as configured in env @regression', async () => {
         const envCards = process.env.USEFUL_LINKS_EXPECTED_CARDS || '';
         const expectedCards = envCards.split(',').map(c => c.trim()).filter(c => c.length > 0);
 
@@ -340,7 +360,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     // 8. VIEW ALL
     // ============================================================
 
-    test('TC_HomePage_021 - Should navigate to View All pages and return to Home Page @regression', async () => {
+    test('TC_HomePage_023 - Should navigate to View All pages and return to Home Page @regression', async () => {
 
         const widgetsWithViewAll = [
             'Source',
@@ -365,7 +385,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     // 9. WIDGET ORDER
     // ============================================================
 
-    test('TC_HomePage_022 - Should display Home Page widgets in configured order @regression', async () => {
+    test('TC_HomePage_024 - Should display Home Page widgets in configured order @regression', async () => {
         // Expected order configured via Admin API and verified through .env parameterization
         const envWidgets = process.env.HOME_PAGE_EXPECTED_WIDGETS || 'Publishers & Databases,Browse by Section,Academic Subjects,Content Types,Course Materials,Quick Links';
         const expectedWidgets = envWidgets.split(',').map(w => w.trim());
@@ -383,7 +403,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     // 10. WIDGET CARD DUPLICATION
     // ============================================================
 
-    test('TC_HomePage_023 - Should not display duplicate cards within widgets @regression', async () => {
+    test('TC_HomePage_025 - Should not display duplicate cards within widgets @regression', async () => {
 
         const widgets = [
             'Source',
@@ -410,7 +430,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     // 11. WIDGET CARD TITLE VALIDATION
     // ============================================================
 
-    test('TC_HomePage_024 - Should display non-empty title for every widget card @regression', async () => {
+    test('TC_HomePage_026 - Should display non-empty title for every widget card @regression', async () => {
 
         const widgets = [
             'Source',
@@ -439,7 +459,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     // 12. HOME PAGE STATE AFTER NAVIGATION
     // ============================================================
 
-    test('TC_HomePage_025 - Should retain Home Page widget visibility after returning from widget page @regression', async () => {
+    test('TC_HomePage_027 - Should retain Home Page widget visibility after returning from widget page @regression', async () => {
 
         await homePage.clickFirstWidgetCard('Source');
 
@@ -462,11 +482,11 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
     // 13. ADDITIONAL HOME PAGE VERIFICATIONS
     // ============================================================
 
-    test('TC_HomePage_026 - Should display the home page banner @regression', async () => {
+    test('TC_HomePage_028 - Should display the home page banner @regression', async () => {
         await homePage.verifyBanner();
     });
 
-    test('TC_HomePage_027 - Should display widget section names and view all buttons @regression', async () => {
+    test('TC_HomePage_029 - Should display widget section names and view all buttons @regression', async () => {
         const envWidgets = process.env.HOME_PAGE_EXPECTED_WIDGETS || 'Publishers & Databases,Browse by Section,Academic Subjects,Content Types,Course Materials,Quick Links';
         const expectedWidgets = envWidgets.split(',').map(w => w.trim());
 
@@ -486,8 +506,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
             }
         }
     });
-
-    test('TC_HomePage_028 - Should navigate correctly when clicking View All button for all widgets @regression', async () => {
+    test('TC_HomePage_030 - Should navigate correctly when clicking View All button for all widgets @regression', async () => {
         const internalWidgets = [
             'Source',
             'SECTION',
@@ -503,7 +522,7 @@ test.describe.serial('Portal Home Page - Widgets Integrity & Routing Validation'
             await homePage.navigateBackToHome();
         }
     });
-    test('TC_HomePage_029 - should validate Top 10 Custom Search widget results @regression', async () => {
+    test('TC_HomePage_031 - should validate Top 10 Custom Search widget results @regression', async () => {
 
         await homePage.openTopCustomSearch();
         await homePage.assertResultListVisible();

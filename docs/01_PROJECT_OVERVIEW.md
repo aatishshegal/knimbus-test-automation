@@ -16,7 +16,7 @@ To build a production-ready, enterprise-grade Playwright automation framework us
    - Dynamic authentication flows based on admin settings (SSO, OTP, Mandatory Fields).
    - Core features: Search, Read, Profile Management, Subscriptions.
 
-2. **Librarian Dashboard** (`qa.knimbus.com`)
+2. **Librarian Dashboard** (`qa-v2.knimbus.com`)
    - Admin facing.
    - Controls library settings, user management, authentication rules, reporting, and configurations.
 

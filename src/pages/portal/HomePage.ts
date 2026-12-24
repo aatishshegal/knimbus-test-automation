@@ -413,4 +413,81 @@ export class HomePage extends BasePage {
     await expect(this.page.getByRole('button', { name: 'Read' }).first()).toBeVisible({ timeout: 15000 });
     await expect(this.page.getByRole('button', { name: '1', exact: true })).toBeVisible();
   }
+
+  /**
+   * Returns to the portal Home Page via SPA navigation (preserving authenticated session)
+   * and waits for the Content Types section.
+   */
+  async goToHome(): Promise<void> {
+    if (!/\/portal\/v2\/.*\/home/i.test(this.page.url())) {
+      const libraryLogo = this.page.getByRole('link', { name: /Library logo/i }).first();
+      if (await libraryLogo.isVisible().catch(() => false)) {
+        await libraryLogo.click();
+      } else {
+        await this.page.goBack({ waitUntil: 'domcontentloaded' });
+      }
+      await this.page.waitForURL(/.*\/portal\/v2\/.*\/home.*/i, { timeout: 20000 }).catch(async () => {
+        await this.page.goBack({ waitUntil: 'domcontentloaded' });
+        await this.page.waitForURL(/.*\/portal\/v2\/.*\/home.*/i, { timeout: 20000 });
+      });
+    }
+    await this.verifyHomePage();
+    await expect(this.page.locator('.grp-widget-title', { hasText: /^Content Types$/i })).toBeVisible({ timeout: 20000 });
+  }
+
+  /**
+   * Reads all numeric Content Types cards from the Home Page and returns a name -> count map.
+   * Skips "View all" or any card without a valid numeric count.
+   */
+  async getContentTypeCounts(): Promise<Record<string, number>> {
+    const heading = this.page.locator('.grp-widget-title', { hasText: /^Content Types$/i });
+    await expect(heading, 'Content Types heading should be visible on Home Page').toBeVisible({ timeout: 20000 });
+
+    const cardLinks = this.getWidgetCardLinks('Content');
+    await expect(cardLinks.first(), 'At least one Content Type card should be visible').toBeVisible({ timeout: 20000 });
+
+    const counts: Record<string, number> = {};
+    const totalCards = await cardLinks.count();
+
+    for (let i = 0; i < totalCards; i++) {
+      const card = cardLinks.nth(i);
+      await expect(card).toBeVisible();
+
+      const rawTitle = ((await card.getAttribute('title')) || '').trim();
+      const rawCount = ((await card.locator('span').last().textContent()) || '').trim();
+
+      // Skip "View all" or any non-numeric summary link
+      if (/^view all$/i.test(rawTitle) || !/^\d[\d,]*$/.test(rawCount)) {
+        continue;
+      }
+
+      const name = rawTitle || ((await card.innerText()).replace(rawCount, '').trim());
+      if (!name || /^view all$/i.test(name)) {
+        continue;
+      }
+
+      counts[name] = Number(rawCount.replace(/,/g, ''));
+    }
+
+    expect(Object.keys(counts).length, 'Expected at least one numeric Content Type card').toBeGreaterThan(0);
+    return counts;
+  }
+
+  /**
+   * Clicks a specific Content Type card by name and waits for the Content Results page URL.
+   */
+  async openContentType(name: string): Promise<void> {
+    const container = this.getWidgetContainer('Content');
+    await expect(container, 'Content Types widget container should be visible').toBeVisible({ timeout: 15000 });
+
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const card = container
+      .getByRole('link', { name: new RegExp(`^\\s*${escapedName}\\b`, 'i') })
+      .filter({ hasNotText: /^View all$/i })
+      .first();
+
+    await expect(card, `Content Type card "${name}" should be visible`).toBeVisible({ timeout: 15000 });
+    await card.click();
+    await this.page.waitForURL(/.*\/portal\/v2\/.*\/results\/content.*/i, { timeout: 20000 });
+  }
 }
