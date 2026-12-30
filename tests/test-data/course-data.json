@@ -1,0 +1,70 @@
+{
+  "route": "/portal/v2/custom/course",
+  "navLabel": "Course",
+  "pageHeading": "Course Directory",
+  "viewports": {
+    "desktop": { "width": 1920, "height": 1080 },
+    "responsive": [
+      { "name": "desktop", "width": 1920, "height": 1080 },
+      { "name": "tablet portrait", "width": 768, "height": 1024 },
+      { "name": "mobile portrait", "width": 375, "height": 812 }
+    ]
+  },
+  "widgets": [
+    {
+      "heading": "Course Directory",
+      "description": "Alphabetically sorted directory of academic courses.",
+      "cardStyle": "nameAndImage",
+      "hasViewAll": true,
+      "hasCarousel": false,
+      "expectedCards": [
+        "Windows 10 App Development Advanced",
+        "Wells Hydraulics",
+        "Urban Rewilding: Restore Your Local Ecosystem",
+        "Types of Games in Level Design"
+      ]
+    },
+    {
+      "heading": "Course Gallery",
+      "description": "Visual gallery of courses with cover images.",
+      "cardStyle": "onlyImage",
+      "hasViewAll": false,
+      "hasCarousel": false,
+      "expectedCards": [
+        "American Government",
+        "Astrophysics: Exploring Exoplanets"
+      ]
+    },
+    {
+      "heading": "Course Listing",
+      "description": "Text-based directory of all available courses.",
+      "cardStyle": "onlyName",
+      "hasViewAll": true,
+      "hasCarousel": false,
+      "expectedCards": [
+        "American Government",
+        "Applications of Linear Algebra Part 2"
+      ]
+    },
+    {
+      "heading": "Course Slider — Cards",
+      "description": "Scrolling showcase of courses with name and image.",
+      "cardStyle": "nameAndImage",
+      "hasViewAll": true,
+      "hasCarousel": true,
+      "expectedCards": [
+        "American Government"
+      ]
+    },
+    {
+      "heading": "Course Slider — Gallery",
+      "description": "Image slider highlighting key academic courses.",
+      "cardStyle": "onlyImage",
+      "hasViewAll": true,
+      "hasCarousel": true,
+      "expectedCards": [
+        "American Government"
+      ]
+    }
+  ]
+}

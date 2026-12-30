@@ -1,0 +1,5 @@
+{
+  "menuLabel": "External Link",
+  "expectedDestinationUrl": "https://www.cricinfo.com/",
+  "expectedDomainPattern": "cricinfo"
+}

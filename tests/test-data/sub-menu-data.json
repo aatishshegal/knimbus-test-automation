@@ -1,0 +1,18 @@
+{
+  "parentMenuName": "Sub Menus",
+  "subMenuItemName": "About India",
+  "expectedCustomPageUrl": "/portal/v2/custom/aboutIndia",
+  "expectedPageTitle": "About India",
+  "expectedBreadcrumbs": [
+    "Sub Menus",
+    "About India"
+  ],
+  "expectedSectionHeadings": [
+    "About India",
+    "A Nation of Remarkable Scale",
+    "Highlights of Indian Heritage",
+    "From Himalayas to Backwaters"
+  ],
+  "secondaryNavLabel": "Source",
+  "secondaryRoutePattern": "/custom/source"
+}

@@ -59,7 +59,7 @@ export default defineConfig({
     // Run concurrently with 4 workers using the cached authenticated session
     { 
       name: 'Portal - Read-Only',
-      testMatch: /portal\/(search|navigation|home)\/.*\.spec\.ts/,
+      testMatch: /portal\/(search|navigation|home|a-to-z|source|subject|content|section|course|external-link|sub-menu|forms|oca)\/.*\.spec\.ts/,
       testIgnore: /portal\/navigation\/notification-icon\.spec\.ts/,
       fullyParallel: true,
       workers: 4,

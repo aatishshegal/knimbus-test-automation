@@ -1,0 +1,42 @@
+{
+  "homeRoute": "/portal/v2/default/home",
+  "widgetsInOrder": [
+    "Browse by Section",
+    "Publishers & Databases",
+    "Academic Subjects",
+    "Content Types",
+    "Course Materials",
+    "Quick Links",
+    "Top 10 Custom Search"
+  ],
+  "widgetsWithViewAll": [
+    "Browse by Section",
+    "Publishers & Databases",
+    "Academic Subjects",
+    "Content Types",
+    "Course Materials",
+    "Quick Links"
+  ],
+  "sectionWidget": {
+    "title": "Browse by Section",
+    "expectedCards": ["Mix Content", "eBook Repository", "Cybersecurity"]
+  },
+  "courseWidget": {
+    "title": "Course Materials",
+    "expectedCards": [
+      "Balance of Payments and International Investment Position Statistics",
+      "Modernize applications with IBM CICS"
+    ]
+  },
+  "quickLinksWidget": {
+    "title": "Quick Links",
+    "expectedCards": ["Google DeepMind", "DeepAI"]
+  },
+  "contentTypesWidget": {
+    "title": "Content Types",
+    "expectedCards": ["Case Study", "Course Material", "eBook", "Journal"]
+  },
+  "topSearchWidget": {
+    "title": "Top 10 Custom Search"
+  }
+}

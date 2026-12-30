@@ -1,0 +1,76 @@
+{
+  "pageHeading": "Publishers — Name & Logo",
+  "route": "/portal/v2/custom/source",
+  "allWidgets": [
+    "Publishers — Name & Logo",
+    "Publisher Directory",
+    "All Publishers",
+    "Featured Publishers",
+    "Publisher Logos",
+    "Publisher Names",
+    "Publisher Slider — Images",
+    "Publisher Slider — Cards",
+    "Publisher Collections",
+    "Publisher Groups",
+    "All Publishers — Expanded",
+    "Publisher Gallery — Grouped",
+    "Publisher Tabs — Images",
+    "Publisher Toggle — Images",
+    "Publisher Tabs — Names",
+    "Publisher Toggle — Names",
+    "Publisher Names — Grouped",
+    "Top Publishers",
+    "Publisher Overview"
+  ],
+  "widgetsWithSearch": [
+    "Publishers — Name & Logo",
+    "Publisher Directory",
+    "All Publishers",
+    "Featured Publishers",
+    "Publisher Logos",
+    "Publisher Names",
+    "All Publishers — Expanded"
+  ],
+  "widgetsWithViewAll": [
+    "Publisher Collections",
+    "Publisher Groups",
+    "Publisher Gallery — Grouped",
+    "Publisher Tabs — Images",
+    "Publisher Tabs — Names",
+    "Publisher Names — Grouped",
+    "Top Publishers"
+  ],
+  "widgetsWithTabs": [
+    "Publisher Tabs — Images",
+    "Publisher Tabs — Names",
+    "Publisher Collections"
+  ],
+  "widgetsWithToggles": [
+    "Publisher Toggle — Images",
+    "Publisher Toggle — Names",
+    "All Publishers — Expanded",
+    "Publisher Overview"
+  ],
+  "nameAndImageWidgets": [
+    "Publishers — Name & Logo",
+    "Top Publishers",
+    "Publisher Overview"
+  ],
+  "onlyNameWidgets": [
+    "Publisher Names",
+    "Publisher Toggle — Names",
+    "Publisher Tabs — Names",
+    "Publisher Names — Grouped"
+  ],
+  "onlyImageWidgets": [
+    "Publisher Logos",
+    "Publisher Slider — Images",
+    "Publisher Toggle — Images",
+    "Publisher Tabs — Images"
+  ],
+  "groupedWidgets": [
+    "All Publishers",
+    "All Publishers — Expanded"
+  ],
+  "directoryWidget": "Publisher Directory"
+}

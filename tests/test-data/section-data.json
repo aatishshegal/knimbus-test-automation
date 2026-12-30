@@ -1,0 +1,160 @@
+{
+  "route": "/portal/v2/custom/section",
+  "navLabel": "Section",
+  "pageHeading": "Library Sections",
+  "invalidSearchQuery": "NON_EXISTENT_SECTION_XYZ_999",
+  "targetSectionName": "Cybersecurity",
+  "viewports": {
+    "desktop": { "width": 1920, "height": 1080 },
+    "responsive": [
+      { "name": "mobile portrait", "width": 375, "height": 812 },
+      { "name": "mobile landscape", "width": 812, "height": 375 },
+      { "name": "tablet portrait", "width": 768, "height": 1024 },
+      { "name": "desktop", "width": 1920, "height": 1080 }
+    ]
+  },
+  "listWidgets": [
+    {
+      "heading": "Library Sections",
+      "description": "Browse all sections and collections available through the library.",
+      "cardWrapper": ".widgetListNameWithImageCard",
+      "titleSelector": ".widgetNwlCardTitle",
+      "hasImage": true,
+      "hasTitle": true,
+      "hasSearch": true,
+      "positiveQuery": "Cybersecurity",
+      "hasViewAll": false,
+      "hasCarousel": false
+    },
+    {
+      "heading": "Section Gallery",
+      "description": "Visual overview of library sections with cover images.",
+      "cardWrapper": ".widgetListOnlyImageCard",
+      "titleSelector": "",
+      "hasImage": true,
+      "hasTitle": false,
+      "hasSearch": true,
+      "positiveQuery": "Mix Content",
+      "hasViewAll": false,
+      "hasCarousel": false
+    },
+    {
+      "heading": "Sections with Covers",
+      "description": "Section names paired with representative images, sorted alphabetically.",
+      "cardWrapper": ".widgetListNameWithImageCard",
+      "titleSelector": ".widgetNwlCardTitle",
+      "hasImage": true,
+      "hasTitle": true,
+      "hasSearch": true,
+      "positiveQuery": "Cybersecurity",
+      "hasViewAll": false,
+      "hasCarousel": false
+    },
+    {
+      "heading": "Section Directory",
+      "description": "Alphabetical listing of all library sections.",
+      "cardWrapper": ".widgetListOnlyNameCard",
+      "titleSelector": ".widgetOnlyNameCardTitle",
+      "hasImage": false,
+      "hasTitle": true,
+      "hasSearch": true,
+      "positiveQuery": "Cybersecurity",
+      "hasViewAll": false,
+      "hasCarousel": false
+    },
+    {
+      "heading": "Featured Sections",
+      "description": "Highlighted sections presented in an interactive slider.",
+      "cardWrapper": ".widgetNameWithImageSliderCard",
+      "titleSelector": ".sliderCardItemTitle",
+      "hasImage": true,
+      "hasTitle": true,
+      "hasSearch": false,
+      "positiveQuery": "",
+      "hasViewAll": false,
+      "hasCarousel": true
+    },
+    {
+      "heading": "Section Spotlight",
+      "description": "Cover-image slider showcasing key library sections.",
+      "cardWrapper": ".widgetOnlyImageSliderCard",
+      "titleSelector": "",
+      "hasImage": true,
+      "hasTitle": false,
+      "hasSearch": false,
+      "positiveQuery": "",
+      "hasViewAll": false,
+      "hasCarousel": true
+    },
+    {
+      "heading": "Selected Sections — Gallery",
+      "description": "Image gallery for designated institutional sections.",
+      "cardWrapper": ".widgetListOnlyImageCard",
+      "titleSelector": "",
+      "hasImage": true,
+      "hasTitle": false,
+      "hasSearch": true,
+      "positiveQuery": "Cybersecurity",
+      "hasViewAll": false,
+      "hasCarousel": false
+    },
+    {
+      "heading": "Selected Sections — Details",
+      "description": "Detailed cards for designated institutional sections.",
+      "cardWrapper": ".widgetListNameWithImageCard",
+      "titleSelector": ".widgetNwlCardTitle",
+      "hasImage": true,
+      "hasTitle": true,
+      "hasSearch": true,
+      "positiveQuery": "News and Events",
+      "hasViewAll": false,
+      "hasCarousel": false
+    },
+    {
+      "heading": "Section Image Gallery",
+      "description": "Image-only browse for selected library sections.",
+      "cardWrapper": ".widgetListOnlyImageCard",
+      "titleSelector": "",
+      "hasImage": true,
+      "hasTitle": false,
+      "hasSearch": false,
+      "positiveQuery": "",
+      "hasViewAll": true,
+      "hasCarousel": false
+    }
+  ],
+  "tabbedWidgets": [
+    {
+      "heading": "New Arrivals",
+      "description": "The latest journals, books, and resources recently added to the library.",
+      "titleSelector": ".sliderCardItemTitle",
+      "tabs": ["Pharmacy", "Cybersecurity", "Mix Content", "News and Events"],
+      "switchTab": "Cybersecurity",
+      "hasCarousel": true
+    },
+    {
+      "heading": "Recently Added",
+      "description": "Fresh content across subscribed collections, grouped for easy browsing.",
+      "titleSelector": ".secGrpWidget2CardTitle",
+      "tabs": ["Pharmacy", "Cybersecurity", "Mix Content", "News and Events"],
+      "switchTab": "Cybersecurity",
+      "hasCarousel": false
+    },
+    {
+      "heading": "Popular Resources",
+      "description": "Top-rated and frequently accessed materials across the library.",
+      "titleSelector": ".sliderCardItemTitle",
+      "tabs": ["Pharmacy", "Cybersecurity"],
+      "switchTab": "Cybersecurity",
+      "hasCarousel": false
+    },
+    {
+      "heading": "Latest by Format",
+      "description": "New arrivals organised by content type and discipline.",
+      "titleSelector": ".secGrpWidget2CardTitle",
+      "tabs": ["Pharmacy", "Cybersecurity"],
+      "switchTab": "Cybersecurity",
+      "hasCarousel": false
+    }
+  ]
+}

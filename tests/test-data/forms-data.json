@@ -1,0 +1,80 @@
+{
+  "articleRequest": {
+    "route": "/portal/v2/custom/articlerequest",
+    "navLabel": "Article Request Form",
+    "heading": "Request an Article",
+    "breadcrumb": "Article Request Form",
+    "submitButton": "Send request",
+    "clearButton": "Clear",
+    "sample": {
+      "journalTitle": "Nature Communications",
+      "year": "2024",
+      "volume": "15",
+      "issue": "3",
+      "pages": "101-118",
+      "doi": "10.1038/s41467-024-00001-x",
+      "author": "Doe, Jane; O'Brien, Liam",
+      "articleTitle": "Quantum Scaling in Distributed Networks"
+    },
+    "specialChars": {
+      "journalTitle": "Journal of AI & ML (v2.0) — Special #1",
+      "author": "Dr. Jean-Luc O'Connor, Ph.D.",
+      "articleTitle": "Analysis of α/β Parameters: 100% Accuracy!"
+    },
+    "whitespaceOnly": "     ",
+    "fields": [
+      { "id": "journalTitle", "label": "Publication", "maxLength": 101 },
+      { "id": "year", "label": "Publication Year", "maxLength": 100 },
+      { "id": "volume", "label": "Volume", "maxLength": 101 },
+      { "id": "issue", "label": "Issue", "maxLength": 101 },
+      { "id": "pages", "label": "Pages", "maxLength": 101 },
+      { "id": "doi", "label": "DOI", "maxLength": 101 },
+      { "id": "author", "label": "Author", "maxLength": 101 },
+      { "id": "articleTitle", "label": "Title", "maxLength": 101 }
+    ]
+  },
+  "bookRequest": {
+    "route": "/portal/v2/custom/bookrequestform",
+    "navLabel": "Book Request Form",
+    "heading": "Book Request",
+    "breadcrumb": "Book Request Form",
+    "submitButton": "Send request",
+    "clearButton": "Clear",
+    "sample": {
+      "journalTitle": "Clean Testing Architecture",
+      "year": "978-0-13-468599-1",
+      "author": "Martin, Robert; Fowler, M.",
+      "doi": "10.1000/book.2024.01",
+      "volume": "3rd Edition",
+      "pages": "Chapter 4, pp. 80-120"
+    },
+    "specialChars": {
+      "journalTitle": "Systems & Design: A/B Testing (2024) #1",
+      "author": "O'Neill, Clara — Ph.D."
+    },
+    "whitespaceOnly": "     ",
+    "fields": [
+      { "id": "journalTitle", "label": "Book Title", "maxLength": 101 },
+      { "id": "year", "label": "ISBN", "maxLength": 100 },
+      { "id": "author", "label": "Author", "maxLength": 101 },
+      { "id": "doi", "label": "DOI", "maxLength": 101 },
+      { "id": "volume", "label": "Edition", "maxLength": 101 },
+      { "id": "pages", "label": "Chapter / Pages", "maxLength": 101 }
+    ]
+  },
+  "feedbackForm": {
+    "route": "/portal/v2/custom/feedbackform",
+    "navLabel": "Feedback Form",
+    "breadcrumb": "Feedback Form",
+    "submitButton": "Send feedback",
+    "clearButton": "Clear",
+    "maxLength": 250,
+    "sampleText": "Great library experience and fast search results.",
+    "specialText": "Feedback: 100% helpful! @team #library & more",
+    "multiLineText": "Line one feedback\nLine two feedback\nLine three",
+    "literalHtmlText": "<b>bold</b> <script>alert(1)</script>",
+    "whitespaceOnly": "     ",
+    "firstAttachmentName": "feedback-sample-1.png",
+    "secondAttachmentName": "feedback-sample-2.png"
+  }
+}

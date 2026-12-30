@@ -1,0 +1,39 @@
+{
+  "pageTitle": "A-Z List",
+  "pageSubtitle": "An exhaustive catalog of your organization's digital assets, allowing you to browse titles alphabetically, with or without specific predefined search criteria.",
+  "alphabetLetters": [
+    "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+    "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
+  ],
+  "sampleFilterLetter": "A",
+  "filterFacets": [
+    "Source",
+    "Access Type",
+    "Content",
+    "ABDC Journal Rating",
+    "language",
+    "Coverage Depth",
+    "Author",
+    "Publication Year",
+    "Subject",
+    "Consortium / Association",
+    "Knimbus Collection",
+    "Original Source",
+    "SJR Rank"
+  ],
+  "sampleFacetToExpand": "Content",
+  "tabs": {
+    "eCatalog": "eCatalog",
+    "multimedia": "Multimedia"
+  },
+  "searchWithinValidQuery": "Business",
+  "searchWithinInvalidQuery": "XYZNonExistentRandom99999",
+  "searchWithinInvalidSpecialQuery": "@@@###NonExistent99999",
+  "searchWithinXssQuery": "<script>alert(1)</script>",
+  "searchWithinSqlQuery": "'; zzzSqlInjectNonExistent99999='99998';--",
+  "searchWithinLongInvalidQuery": "NonExistentAlpha99999 NonExistentBeta99999 NonExistentGamma99999 NonExistentDelta99999 NonExistentEpsilon99999",
+  "expectedViewModes": ["Grid View", "List View"],
+  "expectedSortOption": "Alphabetically",
+  "expectedCardActionButtons": ["Read", "View details", "Add to favourites", "Share"],
+  "emptyStateText": "Uh oh! No result found."
+}

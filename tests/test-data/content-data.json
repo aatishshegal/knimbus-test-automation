@@ -1,0 +1,80 @@
+{
+  "route": "/portal/v2/custom/content_type",
+  "navLabel": "Content",
+  "pageHeading": "All Content Types",
+  "searchQuery": "Journal",
+  "invalidSearchQuery": "NON_EXISTENT_CONTENT_XYZ_999",
+  "badgeSelector": "span.css-xmhyag",
+  "targetContentType": "Case Study",
+  "viewports": {
+    "desktop": { "width": 1920, "height": 1080 },
+    "responsive": [
+      { "name": "mobile portrait", "width": 375, "height": 812 },
+      { "name": "mobile landscape", "width": 812, "height": 375 },
+      { "name": "tablet portrait", "width": 768, "height": 1024 },
+      { "name": "desktop", "width": 1920, "height": 1080 }
+    ]
+  },
+  "widgets": [
+    {
+      "heading": "All Content Types",
+      "expectedDescription": "Browse every format — journals, books, proceedings, and more.",
+      "cardWrapper": ".widgetListNameWithImageStyle1Card",
+      "titleSelector": ".widgetNwlStyle1CardTitle",
+      "hasCounts": true,
+      "hasViewAll": true,
+      "hasSearch": false,
+      "targetCard": "Case Study"
+    },
+    {
+      "heading": "Content Types — Standard",
+      "expectedDescription": "Standard card view of all available content formats.",
+      "cardWrapper": ".widgetListNameWithImageStyle1Card",
+      "titleSelector": ".widgetNwlStyle1CardTitle",
+      "hasCounts": true,
+      "hasViewAll": true,
+      "hasSearch": false,
+      "targetCard": "Journal"
+    },
+    {
+      "heading": "Content Types — Style 1",
+      "expectedDescription": "Alternative layout for browsing journals, books, and multimedia.",
+      "cardWrapper": ".widgetListNameWithImageStyle1Card",
+      "titleSelector": ".widgetNwlStyle1CardTitle",
+      "hasCounts": true,
+      "hasViewAll": true,
+      "hasSearch": false,
+      "targetCard": "Course Material"
+    },
+    {
+      "heading": "Content Types — Style 2",
+      "expectedDescription": "Second layout variant for exploring content formats.",
+      "cardWrapper": ".widgetListNameWithImageStyle2Card",
+      "titleSelector": ".widgetNwlStyle2CardTitle",
+      "hasCounts": true,
+      "hasViewAll": false,
+      "hasSearch": true,
+      "targetCard": "Presentation"
+    },
+    {
+      "heading": "Content Types — Cards",
+      "expectedDescription": "Card-based browse across all subscribed content formats.",
+      "cardWrapper": ".widgetListNameWithImageStyle1Card",
+      "titleSelector": ".widgetNwlStyle1CardTitle",
+      "hasCounts": false,
+      "hasViewAll": true,
+      "hasSearch": false,
+      "targetCard": "Magazine"
+    },
+    {
+      "heading": "Selected Content Types",
+      "expectedDescription": "Focused view of designated content format categories.",
+      "cardWrapper": ".widgetListNameWithImageStyle1Card",
+      "titleSelector": ".widgetNwlStyle1CardTitle",
+      "hasCounts": false,
+      "hasViewAll": true,
+      "hasSearch": false,
+      "targetCard": "Video"
+    }
+  ]
+}

@@ -16,7 +16,8 @@ test.describe('Admin Dashboard Login', () => {
 
         await loginPage.login(email, password);
 
-        // Verify dashboard title after login without overwriting the shared .auth/admin.json cache
+        // Save the newly issued session so single-session invalidation doesn't expire .auth/admin.json
         await expect(page).toHaveTitle(new RegExp(adminData.expectedTitles.dashboard, 'i'));
+        await page.context().storageState({ path: '.auth/admin.json' });
     });
 });

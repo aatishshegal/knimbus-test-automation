@@ -1,0 +1,75 @@
+{
+  "navLabel": "Off-Campus Access",
+  "route": "/portal/v2/custom/oca",
+  "pageHeading": "Remote Access — Toggle View",
+  "categories": [
+    { "name": "Alpha Category", "count": 15, "fullText": "Alpha Category (15)" },
+    { "name": "Cat", "count": 1, "fullText": "Cat (1)" },
+    { "name": "Mix Category", "count": 5, "fullText": "Mix Category (5)" },
+    { "name": "Premium Publication category", "count": 11, "fullText": "Premium Publication category (11)" },
+    { "name": "Test 1", "count": 3, "fullText": "Test 1 (3)" },
+    { "name": "Uncategorized", "count": 6, "fullText": "Uncategorized (6)" }
+  ],
+  "widgets": [
+    {
+      "title": "Remote Access — Toggle View",
+      "description": "Switch between publisher groups for off-campus authenticated access.",
+      "isTabbed": false,
+      "expectedCategoryCount": 6,
+      "expectedViewAllCount": 6,
+      "searchQuery": "Bentham",
+      "expectedResource": "Bentham Science",
+      "postSearchCounts": [
+        "Alpha Category (1)",
+        "Cat (0)",
+        "Mix Category (0)",
+        "Premium Publication category (0)",
+        "Test 1 (0)",
+        "Uncategorized (0)"
+      ]
+    },
+    {
+      "title": "Remote Access — Standard",
+      "description": "Access publisher platforms remotely with your university credentials.",
+      "isTabbed": false,
+      "expectedCategoryCount": 6,
+      "expectedViewAllCount": 6,
+      "searchQuery": "Cambridge",
+      "expectedResource": "Cambridge eBook Online",
+      "postSearchCounts": []
+    },
+    {
+      "title": "Remote Access — Grouped",
+      "description": "Grouped publisher listing for off-campus resource access.",
+      "isTabbed": false,
+      "expectedCategoryCount": 6,
+      "expectedViewAllCount": 6,
+      "searchQuery": "Indiastat",
+      "expectedResource": "Indiastat",
+      "postSearchCounts": []
+    },
+    {
+      "title": "Remote Access — Tabbed",
+      "description": "Tabbed navigation to publisher platforms — click any resource to access remotely.",
+      "isTabbed": true,
+      "expectedCategoryCount": 6,
+      "expectedViewAllCount": 1,
+      "searchQuery": "Bentham",
+      "expectedResource": "Bentham Science",
+      "postSearchCounts": []
+    }
+  ],
+  "resourceNavigation": {
+    "widgetTitle": "Remote Access — Toggle View",
+    "resourceTitle": "Bentham Science",
+    "expectedDomainPattern": "sydneyuniversity.knimbus.com"
+  },
+  "viewports": {
+    "desktop": { "width": 1920, "height": 1080 },
+    "responsive": [
+      { "name": "desktop", "width": 1280, "height": 720 },
+      { "name": "tablet", "width": 768, "height": 1024 },
+      { "name": "mobile", "width": 375, "height": 667 }
+    ]
+  }
+}
