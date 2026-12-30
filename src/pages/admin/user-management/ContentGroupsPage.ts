@@ -125,7 +125,9 @@ export class ContentGroupsPage extends AdminBasePage {
     }
 
     async navigate(): Promise<void> {
-        const url = (process.env.ADMIN_TEST_URL || 'https://qa-v2.knimbus.com') + '/librarian/v2/elibrarySetup/userManagement/contentGroups';
+        const adminUrl = process.env.ADMIN_TEST_URL;
+        if (!adminUrl) throw new Error('ADMIN_TEST_URL is not defined in .env');
+        const url = adminUrl + '/librarian/v2/elibrarySetup/userManagement/contentGroups';
         await this.page.goto(url, { waitUntil: 'networkidle' });
         await this.waitForTableLoaded();
     }

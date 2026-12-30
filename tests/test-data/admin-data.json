@@ -116,7 +116,7 @@
       "pageTitle": "Add Multiple Users",
       "breadcrumb": "Utilities > User Management",
       "subtitle": "Quickly onboard multiple users by uploading a CSV file. This feature streamlines the registration process, allowing you to onboard a large number of users at once.",
-      "instructionNotice": "Note: A maximum of 5000 users can be added at a time by uploading a .csv file. In case of non-english data, please upload a UTF-8 encoded .csv file only.",
+      "instructionNotice": "Limit: A maximum of 5,000 users can be uploaded at a time using a .csv file. For non-English data, use a UTF-8 encoded .csv file.",
       "sampleCsv": {
         "linkText": "Download Sample CSV",
         "url": "/resources/csv/sampleBulkUsersCsv.csv",

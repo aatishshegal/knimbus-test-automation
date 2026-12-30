@@ -16,8 +16,7 @@ test.describe('Admin Dashboard Login', () => {
 
         await loginPage.login(email, password);
 
-        // Basic assertion placeholder, will update once UI is known
+        // Verify dashboard title after login without overwriting the shared .auth/admin.json cache
         await expect(page).toHaveTitle(new RegExp(adminData.expectedTitles.dashboard, 'i'));
-        await page.context().storageState({ path: '.auth/admin.json' });
     });
 });

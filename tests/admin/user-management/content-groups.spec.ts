@@ -22,12 +22,17 @@ test.describe('User Management - Content Groups', () => {
     const dynamicEditName = `CG_Edit_${uniqueTimestamp}`;
     const targetUserEmail = cgData.crossModuleUser.email.replace('@', `${uniqueTimestamp}@`);
     const targetUserName = `${cgData.crossModuleUser.name} ${uniqueTimestamp}`;
+    const adminTestUrl = process.env.ADMIN_TEST_URL;
 
     test.beforeAll(async () => {
+        if (!adminTestUrl) throw new Error('ADMIN_TEST_URL is not defined in .env');
         const adminApi = new AdminApiService();
-        await adminApi.initFromState('.auth/admin.json');
-        await adminApi.addSingleUser(targetUserName, targetUserEmail);
-        await adminApi.close();
+        try {
+            await adminApi.initFromState('.auth/admin.json');
+            await adminApi.addSingleUser(targetUserName, targetUserEmail);
+        } finally {
+            await adminApi.close();
+        }
     });
 
     test.beforeEach(async ({ page }) => {
@@ -433,7 +438,7 @@ test.describe('User Management - Content Groups', () => {
 
         // 2. Navigate to Manage Users and verify Content Group is present in User Profile Overview
         const manageUsersPage = new ManageUsersPage(page);
-        const manageUsersUrl = (process.env.ADMIN_TEST_URL || 'https://qa-v2.knimbus.com') + '/librarian/v2/elibrarySetup' + adminData.userManagement.expectedUrls.manageUsers;
+        const manageUsersUrl = `${adminTestUrl}/librarian/v2/elibrarySetup${adminData.userManagement.expectedUrls.manageUsers}`;
         await page.goto(manageUsersUrl, { waitUntil: 'networkidle' });
         await manageUsersPage.searchForUser(targetUserEmail);
         await manageUsersPage.clickUserDetailsOverview(targetUserEmail);
@@ -456,7 +461,7 @@ test.describe('User Management - Content Groups', () => {
 
         // 2. Navigate to Manage Users and verify Content Group is no longer present
         const manageUsersPage = new ManageUsersPage(page);
-        const manageUsersUrl = (process.env.ADMIN_TEST_URL || 'https://qa-v2.knimbus.com') + '/librarian/v2/elibrarySetup' + adminData.userManagement.expectedUrls.manageUsers;
+        const manageUsersUrl = `${adminTestUrl}/librarian/v2/elibrarySetup${adminData.userManagement.expectedUrls.manageUsers}`;
         await page.goto(manageUsersUrl, { waitUntil: 'networkidle' });
         await manageUsersPage.searchForUser(targetUserEmail);
         await manageUsersPage.clickUserDetailsOverview(targetUserEmail);

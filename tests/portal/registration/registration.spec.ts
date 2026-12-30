@@ -1,5 +1,5 @@
 import { test, expect } from '../../../src/fixtures';
-import { YopmailPage } from '../../../src/pages/portal/YopmailPage';
+import { TestEmailClient } from '../../../src/utils/TestEmailClient';
 import { AdminApiService } from '../../../src/api/AdminApiService';
 import path from 'path';
 
@@ -105,16 +105,15 @@ test.describe('Portal Authentication - Registration Flows', () => {
     await registrationPage.acceptTermsAndConditions();
 
     // Submit registration
+    const requestedAt = new Date(Date.now() - 5000);
     await registrationPage.submitRegistration();
 
     // 3. User lands on OTP page
     await expect(otpPage.otpPageIdentifier).toBeVisible({ timeout: 15000 });
 
-    // 4. Open Yopmail in a new tab within the same browser context (mimicking user behavior)
-    const newTab = await context.newPage();
-    const yopmailPage = new YopmailPage(newTab);
-    const otpCode = await yopmailPage.getLatestOtp(email);
-    await newTab.close(); // Close the Yopmail tab after getting OTP
+    // 4. Fetch OTP from IMAP inbox
+    const emailClient = new TestEmailClient();
+    const otpCode = await emailClient.getLatestOtp(email, requestedAt);
 
     // 5. Fill OTP on the portal page
     await otpPage.submitOtp(otpCode);

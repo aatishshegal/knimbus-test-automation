@@ -31,12 +31,15 @@ test.describe.serial('Manage Users - Profile Overview ID Document Tab', () => {
         commitUserEmail = `iddoc_commit_${timestamp}@yopmail.com`;
 
         const adminApi = new AdminApiService();
-        await adminApi.initFromState('.auth/admin.json');
-        await Promise.all([
-            adminApi.addSingleUser('IDDoc Validator', validationUserEmail),
-            adminApi.addSingleUser('IDDoc Committer', commitUserEmail)
-        ]);
-        await adminApi.close();
+        try {
+            await adminApi.initFromState('.auth/admin.json');
+            await Promise.all([
+                adminApi.addSingleUser('IDDoc Validator', validationUserEmail),
+                adminApi.addSingleUser('IDDoc Committer', commitUserEmail)
+            ]);
+        } finally {
+            await adminApi.close();
+        }
     });
 
     test.describe.serial('ID Document Static Elements & Validation (Uncommitted State)', () => {

@@ -12,8 +12,8 @@ export class MyLibraryPage extends BasePage {
     super(page);
     // Generic locator that will be on the My Library page
     this.myLibraryHeader = page.locator('.main-content, .container, body').first();
-    this.savedSearchTab = page.locator('button, a, .nav-link, .nav-item').filter({ hasText: /Saved Search/i }).first();
-    this.favoritesTab = page.locator('button, a, .nav-link, .nav-item').filter({ hasText: /Favourite|Favorite/i }).first();
+    this.savedSearchTab = page.getByRole('tab', { name: /Saved Search/i });
+    this.favoritesTab = page.getByRole('tab', { name: /Favourite|Favorite/i });
     this.nextPageButton = page.locator('.pagination [title="Next"], .pagination [aria-label="Next"], .pagination .next, .pagination-next').first();
   }
 
@@ -38,6 +38,7 @@ export class MyLibraryPage extends BasePage {
    * @param maxPages Maximum number of pages to check before giving up
    */
   async isSearchSaved(query: string, maxPages: number = 10): Promise<boolean> {
+    await this.page.getByText(/results for Saved Searches/i).waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
     for (let i = 0; i < maxPages; i++) {
       const savedTitles = await this.getSavedSearchTitles();
       
@@ -74,6 +75,7 @@ export class MyLibraryPage extends BasePage {
    * @param maxPages Maximum number of pages to check before giving up
    */
   async isFavoriteSaved(query: string, maxPages: number = 10): Promise<boolean> {
+    await this.page.getByText(/results for Favourites/i).waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
     for (let i = 0; i < maxPages; i++) {
       // Re-use the same UI extraction since both tabs use .grid-view-card .title
       const savedTitles = await this.getSavedSearchTitles();

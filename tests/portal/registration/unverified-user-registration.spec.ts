@@ -1,6 +1,6 @@
 import { test, expect } from '../../../src/fixtures';
 import { AdminApiService } from '../../../src/api/AdminApiService';
-import { YopmailPage } from '../../../src/pages/portal/YopmailPage';
+import { TestEmailClient, createTestEmailAlias } from '../../../src/utils/TestEmailClient';
 import * as path from 'path';
 
 test.describe('Unverified User Registration (Automated Verification Disabled)', () => {
@@ -137,21 +137,19 @@ test.describe('Unverified User Registration (Automated Verification Disabled)', 
             await portalLoginPage.signInPopupTrigger.click();
             await portalLoginPage.signUpLink.click();
 
-            const timestamp = Date.now();
-            const testEmail = `test_verif_otp_${timestamp}@yopmail.com`;
+            const testEmail = createTestEmailAlias('verifotp');
 
             await registrationPage.fillRegistration('Test Verif OTP', testEmail, process.env.DEFAULT_PASSWORD as string);
             await registrationPage.acceptTermsAndConditions();
+            const requestedAt = new Date(Date.now() - 5000);
             await registrationPage.submitRegistration();
 
             // 3. User lands on OTP page
             await expect(otpPage.otpPageIdentifier).toBeVisible({ timeout: 15000 });
 
-            // 4. Open Yopmail in a new tab within the same browser context
-            const newTab = await context.newPage();
-            const yopmailPage = new YopmailPage(newTab);
-            const otpCode = await yopmailPage.getLatestOtp(testEmail);
-            await newTab.close(); 
+            // 4. Fetch OTP from IMAP inbox
+            const emailClient = new TestEmailClient();
+            const otpCode = await emailClient.getLatestOtp(testEmail, requestedAt);
 
             // 5. Fill OTP on the portal page
             await otpPage.submitOtp(otpCode);

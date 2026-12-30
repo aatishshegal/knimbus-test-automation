@@ -3,9 +3,7 @@ import { SecuritySettingsPage } from '../../../src/pages/admin/user-management/S
 import { AddSingleUserPage } from '../../../src/pages/admin/user-management/AddSingleUserPage';
 import { PortalLoginPage } from '../../../src/pages/portal/PortalLoginPage';
 import { RegistrationPage } from '../../../src/pages/portal/RegistrationPage';
-import { ResetPasswordPage } from '../../../src/pages/portal/ResetPasswordPage';
 import { OtpPage } from '../../../src/pages/portal/OtpPage';
-import { YopmailPage } from '../../../src/pages/portal/YopmailPage';
 import { AdminApiService } from '../../../src/api/AdminApiService';
 import adminData from '../../test-data/admin-data.json';
 
@@ -23,20 +21,21 @@ const secData = adminData.userManagement.securitySettingsData;
 const expectedUrls = adminData.userManagement.expectedUrls;
 
 let adminApi: AdminApiService;
+const testTenantPortalUrl = process.env.TEST_TENANT_PORTAL_URL as string;
 
 test.beforeAll(async () => {
-    adminApi = new AdminApiService();
+    const adminUrl = process.env.ADMIN_TEST_URL;
     const adminEmail = process.env.ADMIN_TEST_EMAIL as string;
     const adminPassword = process.env.ADMIN_TEST_PASSWORD as string;
-    if (adminEmail && adminPassword) {
-        await adminApi.login(adminEmail, adminPassword).catch((e) => {
-            console.warn('[SecuritySettings Test] API login warning:', e.message);
-        });
+    if (!adminUrl || !adminEmail || !adminPassword || !testTenantPortalUrl) {
+        throw new Error('ADMIN_TEST_URL, ADMIN_TEST_EMAIL, ADMIN_TEST_PASSWORD, and TEST_TENANT_PORTAL_URL must be defined in .env');
     }
+    adminApi = new AdminApiService(adminUrl);
+    await adminApi.login(adminEmail, adminPassword);
 });
 
 test.afterAll(async () => {
-    // Guaranteed final teardown to restore baseline default state
+    // Guaranteed final teardown to restore baseline default state and close API context
     try {
         await adminApi.updateSecuritySettings({
             selfRegistration: true,
@@ -47,6 +46,8 @@ test.afterAll(async () => {
         });
     } catch (e) {
         console.warn('[SecuritySettings Test] Teardown reset warning:', e);
+    } finally {
+        await adminApi?.close();
     }
 });
 
@@ -114,7 +115,7 @@ test.describe('Suite 2: Registration Settings - Baseline Defaults, Toggles & Aut
         try {
             await settingsPage.setSwitchState('selfRegistration', false);
 
-            await portalPage.goto(secData.portalIntegration.portalUrl);
+            await portalPage.goto(testTenantPortalUrl);
             await portalPage.getByRole('button', { name: 'Sign in' }).click();
 
             const requestSignUpLink = portalPage.getByText(secData.portalIntegration.requestSignUpText, { exact: false });
@@ -154,7 +155,7 @@ test.describe('Suite 2: Registration Settings - Baseline Defaults, Toggles & Aut
 
             // Login on portal and verify landing on Reset Password page
             const portalLogin = new PortalLoginPage(portalPage);
-            await portalLogin.login(testEmail, secData.testData.testUserPassword, secData.portalIntegration.portalUrl);
+            await portalLogin.login(testEmail, secData.testData.testUserPassword, testTenantPortalUrl);
 
             const firstLoginIndicator = portalPage.getByText(/Secure your account|Welcome!/i).first();
             await expect(firstLoginIndicator).toBeVisible({ timeout: 15000 });
@@ -186,7 +187,7 @@ test.describe('Suite 2: Registration Settings - Baseline Defaults, Toggles & Aut
         try {
             await settingsPage.setSwitchState('automatedVerification', false);
 
-            await portalPage.goto(secData.portalIntegration.portalUrl);
+            await portalPage.goto(testTenantPortalUrl);
             await portalPage.getByRole('button', { name: 'Sign in' }).click();
             await portalPage.getByRole('link', { name: secData.portalIntegration.signUpText, exact: true }).click();
 
@@ -231,7 +232,7 @@ test.describe('Suite 2: Registration Settings - Baseline Defaults, Toggles & Aut
             await portalLogin.login(
                 secData.portalIntegration.userEmail,
                 secData.portalIntegration.userPassword,
-                secData.portalIntegration.portalUrl
+                testTenantPortalUrl
             );
 
             const otpPage = new OtpPage(portalPage);
@@ -369,7 +370,7 @@ test.describe('Suite 3: Email Domain Restriction - Input Validation, Dynamic Row
             test.info().annotations.push({ type: 'testData', description: unapprovedEmail });
 
             // Validation Case 1: Portal sign up with @gmail.com must be rejected
-            await portalPage.goto(secData.portalIntegration.portalUrl);
+            await portalPage.goto(testTenantPortalUrl);
             await portalPage.getByRole('button', { name: 'Sign in' }).click();
             await portalPage.getByRole('link', { name: secData.portalIntegration.signUpText, exact: true }).click();
 
@@ -515,7 +516,7 @@ test.describe('Suite 5: Cross-Module & End-User Portal Integration Scenarios', (
         try {
             await settingsPage.setSwitchState('selfRegistration', false);
 
-            await portalPage.goto(secData.portalIntegration.portalUrl);
+            await portalPage.goto(testTenantPortalUrl);
             await portalPage.getByRole('button', { name: 'Sign in' }).click();
 
             const requestSignUp = portalPage.getByText(secData.portalIntegration.requestSignUpText, { exact: false });
@@ -538,7 +539,7 @@ test.describe('Suite 5: Cross-Module & End-User Portal Integration Scenarios', (
             const unapprovedEmail = `unapproved_${Date.now()}@gmail.com`;
             test.info().annotations.push({ type: 'testData', description: unapprovedEmail });
 
-            await portalPage.goto(secData.portalIntegration.portalUrl);
+            await portalPage.goto(testTenantPortalUrl);
             await portalPage.getByRole('button', { name: 'Sign in' }).click();
             await portalPage.getByRole('link', { name: secData.portalIntegration.signUpText, exact: true }).click();
 
@@ -571,7 +572,7 @@ test.describe('Suite 5: Cross-Module & End-User Portal Integration Scenarios', (
             await portalLogin.login(
                 secData.portalIntegration.userEmail,
                 secData.portalIntegration.userPassword,
-                secData.portalIntegration.portalUrl
+                testTenantPortalUrl
             );
 
             const otpPage = new OtpPage(portalPage);
@@ -596,7 +597,7 @@ test.describe('Suite 5: Cross-Module & End-User Portal Integration Scenarios', (
             await portalLogin.login(
                 secData.portalIntegration.userEmail,
                 secData.portalIntegration.userPassword,
-                secData.portalIntegration.portalUrl
+                testTenantPortalUrl
             );
 
             const denialNotice = portalPage.getByText(secData.testData.authDenialMessage, { exact: false }).first();

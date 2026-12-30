@@ -11,9 +11,12 @@ test.describe('Manage Users - User Profile Overview - Change Password Tab', () =
 
     test.beforeAll(async () => {
         const adminApi = new AdminApiService();
-        await adminApi.initFromState('.auth/admin.json');
-        await adminApi.addSingleUser("Password TestUser", testEmail);
-        await adminApi.close();
+        try {
+            await adminApi.initFromState('.auth/admin.json');
+            await adminApi.addSingleUser("Password TestUser", testEmail);
+        } finally {
+            await adminApi.close();
+        }
     });
 
     test.beforeEach(async ({ page }) => {

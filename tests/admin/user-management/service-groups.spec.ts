@@ -42,7 +42,11 @@ test.describe('User Management - Service Groups Management', () => {
     });
 
     test.afterEach(async () => {
-        await serviceGroupsPage.dismissAnyOpenModals();
+        try {
+            await serviceGroupsPage.dismissAnyOpenModals();
+        } finally {
+            await adminApi?.close();
+        }
     });
 
     // 1. Check option of creating + Create group
