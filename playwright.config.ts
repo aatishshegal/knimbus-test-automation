@@ -41,10 +41,10 @@ export default defineConfig({
     { name: 'global-setup', testMatch: /global\.setup\.ts/ },
 
     // --- ADMIN DASHBOARD SETUP ---
+    // Independent tenant (Codec Network): does not depend on Sydney University's global-setup
     { 
       name: 'admin-setup', 
       testMatch: /admin\.setup\.ts/,
-      dependencies: ['global-setup'],
     },
 
     // --- PORTAL SETUP ---

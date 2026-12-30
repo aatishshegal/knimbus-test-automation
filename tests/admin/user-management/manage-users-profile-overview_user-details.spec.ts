@@ -19,9 +19,12 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
 
         test.beforeAll(async () => {
             const adminApi = new AdminApiService();
-            await adminApi.initFromState('.auth/admin.json');
-            await adminApi.addSingleUser("Profile BasicUser", basicUserEmail);
-            await adminApi.close();
+            try {
+                await adminApi.initFromState('.auth/admin.json');
+                await adminApi.addSingleUser("Profile BasicUser", basicUserEmail);
+            } finally {
+                await adminApi.close();
+            }
         });
 
         test.beforeEach(async ({ page }) => {
@@ -106,19 +109,9 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
                     const manageUsersPage = new ManageUsersPage(page);
                     await manageUsersPage.searchForUser(basicUserEmail);
                     await manageUsersPage.clickUserDetailsOverview(basicUserEmail);
-                    
-                    const fullNameInput = manageUsersPage.getProfileLocator('userName');
-                    
-                    if (scenario.bypassLength) {
-                        await fullNameInput.evaluate((el: HTMLInputElement) => el.removeAttribute('maxlength'));
-                    }
-                    
-                    await fullNameInput.fill(scenario.value);
-                    await fullNameInput.blur();
-                    
-                    await manageUsersPage.clickProfileSave();
-                    
-                    await expect(page.getByText(scenario.expectedError).first()).toBeVisible({ timeout: 5000 });
+                    await manageUsersPage.fillProfileFieldAndValidate('userName', scenario.value, scenario.expectedError, {
+                        bypassLength: scenario.bypassLength
+                    });
                 });
             }
         });
@@ -134,19 +127,9 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
                     const manageUsersPage = new ManageUsersPage(page);
                     await manageUsersPage.searchForUser(basicUserEmail);
                     await manageUsersPage.clickUserDetailsOverview(basicUserEmail);
-                    
-                    const mobileInput = manageUsersPage.getProfileLocator('contactNos');
-                    
-                    if (scenario.bypassLength) {
-                        await mobileInput.evaluate((el: HTMLInputElement) => el.removeAttribute('maxlength'));
-                    }
-                    
-                    await mobileInput.fill(scenario.value);
-                    await mobileInput.blur();
-                    
-                    await manageUsersPage.clickProfileSave();
-                    
-                    await expect(page.getByText(scenario.expectedError).first()).toBeVisible({ timeout: 5000 });
+                    await manageUsersPage.fillProfileFieldAndValidate('contactNos', scenario.value, scenario.expectedError, {
+                        bypassLength: scenario.bypassLength
+                    });
                 });
             }
         });
@@ -162,24 +145,10 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
                     const manageUsersPage = new ManageUsersPage(page);
                     await manageUsersPage.searchForUser(basicUserEmail);
                     await manageUsersPage.clickUserDetailsOverview(basicUserEmail);
-                    
-                    const altEmailInput = manageUsersPage.getProfileLocator('alternateEmail');
-                    
-                    if (scenario.bypassLength) {
-                        await altEmailInput.evaluate((el: HTMLInputElement) => el.removeAttribute('maxlength'));
-                    }
-                    
-                    let inputValue = scenario.value;
-                    if (inputValue === 'SAME_AS_PRIMARY_EMAIL') {
-                        inputValue = basicUserEmail;
-                    }
-                    
-                    await altEmailInput.fill(inputValue);
-                    await altEmailInput.blur();
-                    
-                    await manageUsersPage.clickProfileSave();
-                    
-                    await expect(page.getByText(scenario.expectedError).first()).toBeVisible({ timeout: 5000 });
+                    await manageUsersPage.fillProfileFieldAndValidate('alternateEmail', scenario.value, scenario.expectedError, {
+                        bypassLength: scenario.bypassLength,
+                        sameAsEmail: basicUserEmail
+                    });
                 });
             }
         });
@@ -203,22 +172,13 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
                     const manageUsersPage = new ManageUsersPage(page);
                     await manageUsersPage.searchForUser(basicUserEmail);
                     await manageUsersPage.clickUserDetailsOverview(basicUserEmail);
-                    
                     await page.getByText(ovData.sections.enrollmentDetails).click();
-                    
-                    const adminFieldName = adminFieldMap[scenario.field] || scenario.field;
-                    const fieldInput = manageUsersPage.getProfileLocator(adminFieldName);
-                    
-                    if (scenario.bypassLength) {
-                        await fieldInput.evaluate((el: HTMLInputElement) => el.removeAttribute('maxlength'));
-                    }
-                    
-                    await fieldInput.fill(scenario.value);
-                    await fieldInput.blur();
-                    
-                    await manageUsersPage.clickProfileSave();
-                    
-                    await expect(page.getByText(scenario.expectedError).first()).toBeVisible({ timeout: 5000 });
+                    await manageUsersPage.fillProfileFieldAndValidate(
+                        adminFieldMap[scenario.field] || scenario.field,
+                        scenario.value,
+                        scenario.expectedError,
+                        { bypassLength: scenario.bypassLength }
+                    );
                 });
             }
         });
@@ -233,12 +193,15 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
 
         test.beforeAll(async () => {
             const adminApi = new AdminApiService();
-            await adminApi.initFromState('.auth/admin.json');
-            await Promise.all([
-                adminApi.addSingleUser("ContentGroup UserA", cgEmailA),
-                adminApi.addSingleUser("ContentGroup UserB", cgEmailB)
-            ]);
-            await adminApi.close();
+            try {
+                await adminApi.initFromState('.auth/admin.json');
+                await Promise.all([
+                    adminApi.addSingleUser("ContentGroup UserA", cgEmailA),
+                    adminApi.addSingleUser("ContentGroup UserB", cgEmailB)
+                ]);
+            } finally {
+                await adminApi.close();
+            }
         });
 
         test.beforeEach(async ({ page }) => {
@@ -480,18 +443,21 @@ test.describe('Manage Users - User Profile Overview - User Details Tab', () => {
 
         test.beforeAll(async () => {
             const adminApi = new AdminApiService();
-            await adminApi.initFromState('.auth/admin.json');
-            await adminApi.updateSecuritySettings({
-                selfRegistration: true,
-                automatedVerification: true,
-                twoFactorAuth: false,
-                mandatoryFields: { fields: [], isMandatory: false }
-            });
-            await Promise.all([
-                adminApi.addSingleUser("ServiceGroup UserA", sgEmailA),
-                adminApi.addSingleUser("ServiceGroup UserB", sgEmailB)
-            ]);
-            await adminApi.close();
+            try {
+                await adminApi.initFromState('.auth/admin.json');
+                await adminApi.updateSecuritySettings({
+                    selfRegistration: true,
+                    automatedVerification: true,
+                    twoFactorAuth: false,
+                    mandatoryFields: { fields: [], isMandatory: false }
+                });
+                await Promise.all([
+                    adminApi.addSingleUser("ServiceGroup UserA", sgEmailA),
+                    adminApi.addSingleUser("ServiceGroup UserB", sgEmailB)
+                ]);
+            } finally {
+                await adminApi.close();
+            }
         });
 
         test.beforeEach(async ({ page }) => {

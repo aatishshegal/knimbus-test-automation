@@ -19,6 +19,7 @@ import { ForgotPasswordPage } from '@pages/portal/ForgotPasswordPage';
 import { ResetPasswordPage } from '@pages/portal/ResetPasswordPage';
 import { NotificationModal } from '@pages/portal/NotificationModal';
 import { AdminApiService } from '../api/AdminApiService';
+import { createTestEmailAlias } from '../utils/TestEmailClient';
 
 // New API-based helper function to handle Admin Session instantly
 async function withApiAdminSetup(setupLogic: (adminApi: AdminApiService) => Promise<void>) {
@@ -278,7 +279,7 @@ export const test = base.extend<MyFixtures>({
   },
   otpAndMandatoryUser: async ({}, use) => {
     const timestamp = Date.now();
-    const testUserEmail = `otpandmandatory_${timestamp}@yopmail.com`;
+    const testUserEmail = createTestEmailAlias('otpmand');
     const username = `OTP Mandatory ${timestamp}`;
 
     await withApiAdminSetup(async (adminApi) => {
@@ -348,7 +349,7 @@ export const test = base.extend<MyFixtures>({
   },
   registrationOtpWelcomeContext: async ({}, use) => {
     const timestamp = Date.now();
-    const testUserEmail = `syd011use${timestamp}@yopmail.com`; // Using a unique yopmail for each run
+    const testUserEmail = createTestEmailAlias('regotp');
     const allFields = ['Gender', 'Department', 'Degree/Program', 'Designation', 'Batch', 'Nationality', 'ID Document'];
 
     await withApiAdminSetup(async (adminApi) => {

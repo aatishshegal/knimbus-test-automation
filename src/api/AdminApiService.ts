@@ -4,14 +4,14 @@ dotenv.config();
 
 export class AdminApiService {
   private apiContext: APIRequestContext | null = null;
-  private readonly baseUrl: string;
+  private baseUrl: string;
   private lastUsername?: string;
   private lastPassword?: string;
   private cachedOrgId?: string;
   private cachedLibraryId?: string;
 
-  constructor() {
-    this.baseUrl = process.env.DASHBOARD_URL || 'https://qa-v2.knimbus.com';
+  constructor(baseUrl?: string) {
+    this.baseUrl = baseUrl || process.env.DASHBOARD_URL || 'https://qa-v2.knimbus.com';
     // We assume the API is at the same base domain. Adjust if API is on a different subdomain.
     // In our capture, login was at https://qa-v2.knimbus.com/login
   }
@@ -80,6 +80,7 @@ export class AdminApiService {
    * to prevent generating a new session token that invalidates the UI session.
    */
   async initFromState(storageStatePath: string = '.auth/admin.json', username = process.env.ADMIN_TEST_EMAIL as string, password = process.env.ADMIN_TEST_PASSWORD as string) {
+    this.baseUrl = process.env.ADMIN_TEST_URL || this.baseUrl;
     this.lastUsername = username;
     this.lastPassword = password;
     this.apiContext = await request.newContext({

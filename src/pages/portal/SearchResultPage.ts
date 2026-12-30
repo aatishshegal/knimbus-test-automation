@@ -74,12 +74,12 @@ export class SearchResultPage extends BasePage {
   async triggerDuplicateSaveSearch() {
     await this.clickSaveSearch();
     const toast = this.page.getByRole('alert').first();
-    await toast.waitFor({ state: 'visible', timeout: 5000 });
+    await toast.waitFor({ state: 'visible', timeout: 15000 });
     const text = await toast.innerText();
     if (!text.toLowerCase().includes('already')) {
-      await toast.waitFor({ state: 'hidden', timeout: 10000 });
+      await toast.waitFor({ state: 'hidden', timeout: 15000 });
       await this.clickSaveSearch();
-      await expect(toast).toContainText(/already/i, { timeout: 10000 });
+      await expect(toast).toContainText(/already/i, { timeout: 15000 });
     }
   }
 

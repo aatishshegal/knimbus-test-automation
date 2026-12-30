@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { AdminBasePage } from '../AdminBasePage';
 
 export class ManageUsersPage extends AdminBasePage {
@@ -160,6 +160,23 @@ export class ManageUsersPage extends AdminBasePage {
     // Added to fix compilation
     getProfileLocator(name: string) {
         return this.userProfileModal.locator('[name="' + name + '"]');
+    }
+
+    async fillProfileFieldAndValidate(
+        fieldName: string,
+        value: string,
+        expectedError: string,
+        options?: { bypassLength?: boolean; sameAsEmail?: string }
+    ) {
+        const input = this.getProfileLocator(fieldName);
+        if (options?.bypassLength) {
+            await input.evaluate((el: HTMLInputElement) => el.removeAttribute('maxlength'));
+        }
+        const inputValue = value === 'SAME_AS_PRIMARY_EMAIL' && options?.sameAsEmail ? options.sameAsEmail : value;
+        await input.fill(inputValue);
+        await input.blur();
+        await this.clickProfileSave();
+        await expect(this.page.getByText(expectedError).first()).toBeVisible({ timeout: 5000 });
     }
 
     async clickProfileSave() {
@@ -511,13 +528,18 @@ export class ManageUsersPage extends AdminBasePage {
     }
 
     async searchForUser(emailOrName: string) {
-        await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+        await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
         await this.searchInput.waitFor({ state: 'visible' });
         await this.searchInput.fill(emailOrName);
+        await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
+        if ((await this.searchInput.inputValue()) !== emailOrName) {
+            await this.searchInput.fill(emailOrName);
+        }
+        await expect(this.searchBtn).toBeEnabled({ timeout: 5000 });
         await this.searchBtn.click();
         // Allow time for search results to load
         await this.page.waitForLoadState('networkidle');
-        await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+        await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
     }
 
     // Helper to get a specific row by email
@@ -675,6 +697,8 @@ export class ManageUsersPage extends AdminBasePage {
         
         await this.page.locator('.modal').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
         await this.page.locator('.swal2-container').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+        await this.page.waitForLoadState('networkidle');
+        await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
     }
 
     async deleteUserIfPresent(email: string) {
@@ -706,6 +730,8 @@ export class ManageUsersPage extends AdminBasePage {
         
         await this.page.locator('.modal').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
         await this.page.locator('.swal2-container').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+        await this.page.waitForLoadState('networkidle');
+        await this.page.locator('.overlay').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
     }
     async closeModal(modalLocator: Locator) {
         const closeBtn = modalLocator.getByRole('button', { name: 'Close', exact: true });

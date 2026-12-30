@@ -76,7 +76,7 @@ export class AddMultipleUsersPage extends AdminBasePage {
         this.pageTitle = page.locator('.db-breadcrumb .menu-label-name');
         this.headerIcon = page.locator('.db-breadcrumb .menu-label-icon svg[data-icon="user-group"]');
         this.subtitle = page.locator('.col-lg-7 > div').filter({ hasText: 'Quickly onboard multiple users' });
-        this.instructionNotice = page.locator('div.ft-13').filter({ hasText: 'maximum of 5000 users' });
+        this.instructionNotice = page.getByRole('listitem').filter({ hasText: /maximum of 5,000 users/i });
 
         // Section Headings
         this.uploadSectionHeading = page.locator('.db-white-container-heading, p').filter({ hasText: 'UPLOAD FILE' });

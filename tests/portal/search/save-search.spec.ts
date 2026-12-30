@@ -36,9 +36,10 @@ test.describe('Search Results - Save Search Functionality', () => {
     await topNavigationBar.navigateToMyLibrary();
     await expect(myLibraryPage.myLibraryHeader).toBeAttached();
 
-    // 4. Go to the Saved Search tab
+    // 4. Go to the Saved Search tab and confirm it is selected
     await expect(myLibraryPage.savedSearchTab).toBeVisible();
-    await myLibraryPage.savedSearchTab.click({ force: true });
+    await myLibraryPage.savedSearchTab.click();
+    await expect(myLibraryPage.savedSearchTab).toHaveAttribute('aria-selected', 'true');
 
     // 5. Verify the query is present in the Saved Search list
     const isQuerySaved = await myLibraryPage.isSearchSaved(query);

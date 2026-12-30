@@ -236,8 +236,7 @@ export class AdminNotificationsPage extends AdminBasePage {
 
     async verifyServiceGroupOptionsPopulated() {
         await expect(this.recipientDropdown).toBeVisible({ timeout: 5000 });
-        const optionsCount = await this.recipientDropdown.locator('option').count();
-        expect(optionsCount).toBeGreaterThan(1);
+        await expect(this.recipientDropdown.locator('option').nth(1)).toBeAttached({ timeout: 10000 });
     }
 
     async selectServiceGroupByIndex(index: number) {

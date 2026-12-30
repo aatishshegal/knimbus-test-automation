@@ -1,6 +1,6 @@
 import { test, expect } from '../../../src/fixtures';
 import path from 'path';
-import { YopmailPage } from '../../../src/pages/portal/YopmailPage';
+import { TestEmailClient } from '../../../src/utils/TestEmailClient';
 import portalData from '../../test-data/portal-data.json';
 
 const mandatoryData = portalData.mandatoryUserDetails;
@@ -18,6 +18,7 @@ test.describe('Portal Authentication - OTP and Mandatory Profile Flow', () => {
   }) => {
 
     // 1. Arrange & Act: Login
+    const requestedAt = new Date(Date.now() - 5000);
     await portalLoginPage.login(
       otpAndMandatoryUser.email,
       otpAndMandatoryUser.password
@@ -26,13 +27,9 @@ test.describe('Portal Authentication - OTP and Mandatory Profile Flow', () => {
     // 2. Assert: Must land on OTP Page
     await expect(otpPage.otpPageIdentifier).toBeVisible();
 
-    // 3. Act: Fetch OTP from Yopmail in a new tab
-    const context = page.context();
-    const newTab = await context.newPage();
-    const yopmailPage = new YopmailPage(newTab);
-    const otpCode = await yopmailPage.getLatestOtp(otpAndMandatoryUser.email);
-
-    await newTab.close();
+    // 3. Act: Fetch OTP from IMAP inbox
+    const emailClient = new TestEmailClient();
+    const otpCode = await emailClient.getLatestOtp(otpAndMandatoryUser.email, requestedAt);
 
     // Submit the extracted OTP
     await otpPage.submitOtp(otpCode);

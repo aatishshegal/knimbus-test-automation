@@ -530,7 +530,7 @@ test.describe('User Profile Settings - Data Mutation, Save, Persistence & Unsave
             await portalLogin.login(
                 profileData.portalIntegration.userEmail,
                 profileData.portalIntegration.userPassword,
-                profileData.portalIntegration.portalUrl
+                process.env.TEST_TENANT_PORTAL_URL as string
             );
 
             // Step 5: Verify landing on Mandatory Details form
@@ -599,17 +599,21 @@ test.describe('User Profile Settings - Data Mutation, Save, Persistence & Unsave
         const portalLogin = new PortalLoginPage(portalPage);
 
         try {
+            const portalUrl = process.env.TEST_TENANT_PORTAL_URL as string;
+            const portalUserEmail = process.env.TEST_TENANT_END_USER_1 as string;
+            const portalUserPassword = process.env.TEST_TENANT_END_USER_1_PASSWORD as string;
+
             // Step 3: Login to Codec Network portal as an existing active user
             await portalLogin.login(
-                editData.userEmail,
-                editData.userPassword,
-                editData.portalUrl
+                portalUserEmail,
+                portalUserPassword,
+                portalUrl
             );
 
             // Step 4: Verify field is non-editable (disabled) on portal profile
             await settingsPage.verifyPortalFieldEditableState(
                 portalPage,
-                `${editData.portalUrl}/portal/v2/default/profile`,
+                `${portalUrl}/portal/v2/default/profile`,
                 `#${field.toLowerCase()}`,
                 false
             );

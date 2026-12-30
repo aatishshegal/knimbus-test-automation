@@ -1,11 +1,27 @@
 import { test, expect } from '../../../src/fixtures';
-import { YopmailPage } from '../../../src/pages/portal/YopmailPage';
+import { TestEmailClient } from '../../../src/utils/TestEmailClient';
+import { AdminApiService } from '../../../src/api/AdminApiService';
 import portalData from '../../test-data/portal-data.json';
 
 const testData = portalData.forgotPasswordData;
-const TEST_EMAIL = testData.registeredEmail || (process.env.STANDARD_USER_EMAIL as string);
+const TEST_EMAIL = process.env.TEST_EMAIL_USER as string;
 
 test.describe('Forgot Password Flow', () => {
+    let emailClient: TestEmailClient;
+
+    test.beforeAll(async () => {
+        if (!TEST_EMAIL) {
+            throw new Error('TEST_EMAIL_USER must be defined in .env');
+        }
+        emailClient = new TestEmailClient();
+        const adminApi = new AdminApiService();
+        try {
+            await adminApi.login();
+            await adminApi.addSingleUser('Forgot Password Automation', TEST_EMAIL).catch(() => {});
+        } finally {
+            await adminApi.close();
+        }
+    });
 
     test('Forgot Password - Displays logo, heading, and navigates back to Sign In page', async ({ forgotPasswordPage, portalLoginPage }) => {
         await forgotPasswordPage.navigateToForgotPassword(process.env.PORTAL_URL as string);
@@ -22,14 +38,14 @@ test.describe('Forgot Password Flow', () => {
         await forgotPasswordPage.navigateToForgotPassword(process.env.PORTAL_URL as string);
 
         // Use leading/trailing spaces
+        const requestedAt = new Date(Date.now() - 5000);
         const emailWithSpaces = `  ${TEST_EMAIL}  `;
         await forgotPasswordPage.requestPasswordReset(emailWithSpaces);
 
         await expect(forgotPasswordPage.successMessage).toContainText('Your password has been reset. Kindly check your email for further action.');
 
-        // Yopmail verification
-        const yopmailPage = new YopmailPage(page);
-        const resetUrl = await yopmailPage.getResetLink(TEST_EMAIL);
+        // IMAP inbox verification
+        const resetUrl = await emailClient.getResetLink(TEST_EMAIL, requestedAt);
         expect(resetUrl).toContain('verifyToken?token=');
     });
 
@@ -67,11 +83,11 @@ test.describe('Forgot Password Flow', () => {
             test(`Forgot Password - Successfully resets password with valid boundary password: ${description}`, async ({ forgotPasswordPage, resetPasswordPage, portalLoginPage, page }) => {
                 test.setTimeout(180000); // 3 minutes to handle email delays
                 await forgotPasswordPage.navigateToForgotPassword(process.env.PORTAL_URL as string);
+                const requestedAt = new Date(Date.now() - 5000);
                 await forgotPasswordPage.requestPasswordReset(TEST_EMAIL);
                 await expect(forgotPasswordPage.successMessage).toContainText('Your password has been reset. Kindly check your email for further action.');
 
-                const yopmailPage = new YopmailPage(page);
-                const resetUrl = await yopmailPage.getResetLink(TEST_EMAIL);
+                const resetUrl = await emailClient.getResetLink(TEST_EMAIL, requestedAt);
 
                 await page.goto(resetUrl);
                 await expect(resetPasswordPage.heading).toBeVisible();
@@ -91,10 +107,10 @@ test.describe('Forgot Password Flow', () => {
             test(`Forgot Password - Rejects invalid boundary password and keeps continue button disabled: ${password}`, async ({ page, forgotPasswordPage, resetPasswordPage }) => {
                 test.setTimeout(180000);
                 await forgotPasswordPage.navigateToForgotPassword(process.env.PORTAL_URL as string);
+                const requestedAt = new Date(Date.now() - 5000);
                 await forgotPasswordPage.requestPasswordReset(TEST_EMAIL);
 
-                const yopmailPage = new YopmailPage(page);
-                const resetUrl = await yopmailPage.getResetLink(TEST_EMAIL);
+                const resetUrl = await emailClient.getResetLink(TEST_EMAIL, requestedAt);
 
                 await page.goto(resetUrl);
                 // Call setNewPassword with submit=false so it doesn't wait for navigation or timeout on disabled button
