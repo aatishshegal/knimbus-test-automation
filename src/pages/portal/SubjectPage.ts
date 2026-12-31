@@ -34,12 +34,7 @@ export class SubjectPage extends BasePage {
   }
 
   getWidgetContainer(widgetName: string): Locator {
-    const heading = this.getWidgetHeading(widgetName);
-    return this.page
-      .locator('div')
-      .filter({ has: heading })
-      .filter({ has: this.page.locator('ul, ol, .react-multi-carousel-list') })
-      .last();
+    return this.getWidgetHeading(widgetName).locator('xpath=ancestor::div[contains(@class,"var-padding")][1]');
   }
 
   getWidgetCardLinks(widgetName: string): Locator {
@@ -58,7 +53,7 @@ export class SubjectPage extends BasePage {
 
   async getWidgetCards(widgetName: string): Promise<Locator[]> {
     const links = this.getWidgetCardLinks(widgetName);
-    await links.first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {});
+    await expect(links.first(), `Expected cards to load in "${widgetName}"`).toBeAttached({ timeout: 20000 });
     const count = await links.count();
     const cards: Locator[] = [];
     for (let i = 0; i < count; i++) {
@@ -195,24 +190,23 @@ export class SubjectPage extends BasePage {
 
   async verifyWidgetCardStyle(widgetName: string, style: string): Promise<void> {
     await this.verifyWidget(widgetName);
-    const cards = await this.getWidgetCards(widgetName);
-    expect(cards.length).toBeGreaterThan(0);
+    const links = this.getWidgetCardLinks(widgetName);
+    await expect(links.first(), `Expected cards to load in "${widgetName}"`).toBeAttached({ timeout: 20000 });
 
-    const sampleSize = Math.min(cards.length, 5);
+    const sampleSize = Math.min(await links.count(), 5);
     for (let i = 0; i < sampleSize; i++) {
-      const card = cards[i];
-      const imgCount = await card.locator('img').count();
-      const text = ((await card.textContent()) || '').trim();
+      const card = links.nth(i);
+      await card.scrollIntoViewIfNeeded();
 
       if (style === 'onlyName') {
-        expect(imgCount).toBe(0);
-        expect(text).not.toBe('');
+        await expect(card.locator('img')).toHaveCount(0, { timeout: 10000 });
+        await expect.poll(async () => ((await card.textContent()) || '').trim(), { timeout: 10000 }).not.toBe('');
       } else if (style === 'onlyImage') {
-        expect(imgCount).toBeGreaterThan(0);
-        expect(text).toBe('');
+        await expect(card.locator('img').first()).toBeAttached({ timeout: 10000 });
+        await expect.poll(async () => ((await card.textContent()) || '').trim(), { timeout: 10000 }).toBe('');
       } else {
-        expect(imgCount).toBeGreaterThan(0);
-        expect(text).not.toBe('');
+        await expect(card.locator('img').first()).toBeAttached({ timeout: 10000 });
+        await expect.poll(async () => ((await card.textContent()) || '').trim(), { timeout: 10000 }).not.toBe('');
       }
     }
   }

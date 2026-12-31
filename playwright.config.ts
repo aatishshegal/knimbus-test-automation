@@ -55,12 +55,28 @@ export default defineConfig({
     },
     
     // --- PORTAL UI TESTS ---
+    // 0. Language Translate suite (3 tests): runs FIRST sequentially before other portal suites
+    // to avoid hitting Google Translate rate limits after hundreds of unrelated page loads.
+    {
+      name: 'Portal - Language Translate',
+      testMatch: /portal\/navigation\/language-translate\.spec\.ts/,
+      fullyParallel: false,
+      workers: 1,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: defaultViewport,
+        deviceScaleFactor: undefined,
+        storageState: storageState
+      },
+      dependencies: ['portal-setup'],
+    },
+
     // 1. Read-Only fast suites: Search, Navigation, Home
     // Run concurrently with 4 workers using the cached authenticated session
     { 
       name: 'Portal - Read-Only',
       testMatch: /portal\/(search|navigation|home|a-to-z|source|subject|content|section|course|external-link|sub-menu|forms|oca)\/.*\.spec\.ts/,
-      testIgnore: /portal\/navigation\/notification-icon\.spec\.ts/,
+      testIgnore: /portal\/navigation\/(notification-icon|language-translate)\.spec\.ts/,
       fullyParallel: true,
       workers: 4,
       use: { 
@@ -69,7 +85,7 @@ export default defineConfig({
         deviceScaleFactor: undefined,
         storageState: storageState 
       },
-      dependencies: ['portal-setup'],
+      dependencies: ['Portal - Language Translate'],
     },
 
     // 2. Federated Search suite: Research+ (54 tests)
@@ -86,7 +102,7 @@ export default defineConfig({
         deviceScaleFactor: undefined,
         storageState: storageState 
       },
-      dependencies: ['portal-setup'],
+      dependencies: ['Portal - Language Translate'],
     },
 
     // 2. Notification suite: Mutates inbox notifications & validates fresh user state
@@ -102,7 +118,7 @@ export default defineConfig({
         deviceScaleFactor: undefined,
         storageState: storageState 
       },
-      dependencies: ['portal-setup'],
+      dependencies: ['Portal - Language Translate'],
     },
 
     // 3. Post-login mutating suites: Profile details, contact, enrollment, password

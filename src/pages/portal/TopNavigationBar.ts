@@ -212,9 +212,14 @@ export class TopNavigationBar extends BasePage {
     }
   }
 
+  async waitForLanguageSelectorReady(timeout: number = 45000) {
+    await expect(this.languageSelector).toBeVisible({ timeout });
+    await expect(this.languageSelector.locator('option').first()).toBeAttached({ timeout });
+  }
+
   async selectLanguage(value: string) {
-    await this.languageSelector.click();
-    await this.languageSelector.locator(`option[value="${value}"]`).waitFor({ state: 'attached', timeout: 20000 });
+    await this.waitForLanguageSelectorReady();
+    await this.languageSelector.locator(`option[value="${value}"]`).waitFor({ state: 'attached', timeout: 30000 });
     await this.languageSelector.selectOption({ value });
   }
 
